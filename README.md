@@ -4,6 +4,8 @@
 [![CI](https://github.com/bonjertech/bonjer-gokit/actions/workflows/go.yml/badge.svg)](https://github.com/bonjertech/bonjer-gokit/actions/workflows/go.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/bonjertech/bonjer-gokit)](https://codecov.io/gh/bonjertech/bonjer-gokit)
 [![Release](https://img.shields.io/github/v/release/bonjertech/bonjer-gokit)](https://github.com/bonjertech/bonjer-gokit/releases)
+![Test](https://github.com/yourorg/bonjer-gokit/workflows/CI/badge.svg)
+![Release](https://github.com/yourorg/bonjer-gokit/workflows/Release/badge.svg)
 
 Reusable Go utilities and libraries for Bonjer projects.
 
