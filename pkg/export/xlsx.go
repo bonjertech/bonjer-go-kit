@@ -36,14 +36,20 @@ func (pkg *Export) XlsExport(xlsxGenerate XlsxGenerate) (filePath string, err er
 		idxCol := 1
 
 		for _, title := range sheet.Title {
-			f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(1, idxCol), title)
+			err = f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(1, idxCol), title)
+			if err != nil {
+				return
+			}
 			idxCol += 1
 		}
 
 		idxCol += 1 // break
 
 		for _, description := range sheet.Description {
-			f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(1, idxCol), description)
+			err = f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(1, idxCol), description)
+			if err != nil {
+				return
+			}
 			idxCol += 1
 		}
 
@@ -51,7 +57,10 @@ func (pkg *Export) XlsExport(xlsxGenerate XlsxGenerate) (filePath string, err er
 
 		numCol := 1
 		for _, thead := range sheet.TableHead {
-			f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(numCol, idxCol), thead)
+			err = f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(numCol, idxCol), thead)
+			if err != nil {
+				return
+			}
 			numCol += 1
 		}
 		idxCol += 1
@@ -59,7 +68,10 @@ func (pkg *Export) XlsExport(xlsxGenerate XlsxGenerate) (filePath string, err er
 		for _, tbodyRow := range sheet.TableBody {
 			numCol = 1
 			for _, tbodyCol := range tbodyRow {
-				f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(numCol, idxCol), tbodyCol)
+				err = f.SetCellValue(sheet.SheetName, pkg.XlsxGetCell(numCol, idxCol), tbodyCol)
+				if err != nil {
+					return
+				}
 				numCol += 1
 			}
 			idxCol += 1

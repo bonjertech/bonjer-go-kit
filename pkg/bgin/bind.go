@@ -1,6 +1,7 @@
 package bgin
 
 import (
+	"errors"
 	"net/http"
 	"reflect"
 	"strings"
@@ -26,39 +27,66 @@ func (pkg *Context) Bind(obj any) (err error) {
 		return name
 	})
 
-	var uni *ut.UniversalTranslator
 	var trans ut.Translator
 
 	switch acceptLanguage {
 	case "en":
 		localeTranslatorEN := en.New()
-		uni = ut.New(localeTranslatorEN, localeTranslatorEN)
-		trans, _ = uni.GetTranslator("en")
-		en_translations.RegisterDefaultTranslations(validate, trans)
+		uni := ut.New(localeTranslatorEN, localeTranslatorEN)
+		trans, found := uni.GetTranslator("en")
+		if !found {
+			err = errors.New("en translator not found")
+			pkg.ResponseError(http.StatusInternalServerError, err)
+			return
+		}
+		if err = en_translations.RegisterDefaultTranslations(validate, trans); err != nil {
+			pkg.ResponseError(http.StatusInternalServerError, err)
+			return
+		}
 
 	case "id":
 		localeTranslatorID := id.New()
-		uni = ut.New(localeTranslatorID, localeTranslatorID)
-		trans, _ = uni.GetTranslator("id")
-		id_translations.RegisterDefaultTranslations(validate, trans)
+		uni := ut.New(localeTranslatorID, localeTranslatorID)
+		trans, found := uni.GetTranslator("id")
+		if !found {
+			err = errors.New("id translator not found")
+			pkg.ResponseError(http.StatusInternalServerError, err)
+			return
+		}
+		if err = id_translations.RegisterDefaultTranslations(validate, trans); err != nil {
+			pkg.ResponseError(http.StatusInternalServerError, err)
+			return
+		}
 
 	default:
 		localeTranslatorEN := en.New()
-		uni = ut.New(localeTranslatorEN, localeTranslatorEN)
-		trans, _ = uni.GetTranslator("en")
-		en_translations.RegisterDefaultTranslations(validate, trans)
+		uni := ut.New(localeTranslatorEN, localeTranslatorEN)
+		trans, found := uni.GetTranslator("en")
+		if !found {
+			err = errors.New("en translator not found")
+			pkg.ResponseError(http.StatusInternalServerError, err)
+			return
+		}
+		if err = en_translations.RegisterDefaultTranslations(validate, trans); err != nil {
+			pkg.ResponseError(http.StatusInternalServerError, err)
+			return
+		}
 	}
 
-	err = pkg.ShouldBindJSON(&obj)
-	if err != nil {
+	if err = pkg.ShouldBindJSON(obj); err != nil {
 		pkg.ResponseError(http.StatusBadRequest, err)
 		return
 	}
 
-	var errorResponse []ErrorResponse
 	err = validate.Struct(obj)
 	if err != nil {
-		errs := err.(validator.ValidationErrors)
+		errs, ok := err.(validator.ValidationErrors)
+		if !ok {
+			pkg.ResponseError(http.StatusBadRequest, err)
+			return
+		}
+
+		var errorResponse []ErrorResponse
 		for _, e := range errs {
 			errorResponse = append(errorResponse, ErrorResponse{
 				Field:   e.Field(),
@@ -69,5 +97,5 @@ func (pkg *Context) Bind(obj any) (err error) {
 		return
 	}
 
-	return
+	return nil
 }

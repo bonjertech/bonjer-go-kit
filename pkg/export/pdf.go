@@ -34,9 +34,13 @@ func (pkg *Export) PdfDownload(url string) (pdf []byte, err error) {
 		}
 
 		body, readErr := io.ReadAll(res.Body)
-		res.Body.Close()
 		if readErr != nil {
 			err = readErr
+			time.Sleep(delay)
+			continue
+		}
+		err = res.Body.Close()
+		if err != nil {
 			time.Sleep(delay)
 			continue
 		}

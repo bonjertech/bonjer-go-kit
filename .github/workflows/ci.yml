@@ -36,6 +36,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.24"
+
+      - name: Vendor dependencies
+        run: |
+          go mod tidy
+          go mod vendor
+
       - uses: golangci/golangci-lint-action@v3
         with:
           version: v1.55
