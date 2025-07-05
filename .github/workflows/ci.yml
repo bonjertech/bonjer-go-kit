@@ -48,15 +48,16 @@ jobs:
             ./vendor
           key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
 
+      - name: Tidy dependencies
+        run: go mod tidy
+
       - name: Vendor dependencies
-        run: |
-          go mod tidy
-          go mod vendor
+        run: go mod vendor
 
       - uses: golangci/golangci-lint-action@v3
         with:
           version: v1.55
-          args: --timeout=5m --config=.golangci.yml --verbose
+          args: --timeout=5m --verbose
         env:
           GOOS: linux
           GOARCH: amd64
