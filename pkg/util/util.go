@@ -79,40 +79,27 @@ func (pkg *Util) GenerateDateRange(start, end string) (daily []string, monthly [
 	return daily, monthly, yearly, nil
 }
 
-func (pkg *Util) CopyFile(source, dest string) error {
+func (pkg *Util) CopyFile(source, dest string) (err error) {
 	srcFile, err := os.Open(source)
 	if err != nil {
-		return fmt.Errorf("failed to open source file: %w", err)
+		return err
 	}
 	defer func() {
 		if closeErr := srcFile.Close(); closeErr != nil {
-			pkg.log.Logrus.Error("warning: failed to close source file", closeErr)
+			err = closeErr
 		}
 	}()
 
-	srcInfo, err := os.Stat(source)
+	destFile, err := os.Create(dest)
 	if err != nil {
-		return fmt.Errorf("failed to get source file info: %w", err)
-	}
-
-	destFile, err := os.OpenFile(dest, os.O_RDWR|os.O_CREATE|os.O_TRUNC, srcInfo.Mode())
-	if err != nil {
-		return fmt.Errorf("failed to create destination file: %w", err)
+		return err
 	}
 	defer func() {
 		if closeErr := destFile.Close(); closeErr != nil {
-			pkg.log.Logrus.Error("warning: failed to close destination file", closeErr)
+			err = closeErr
 		}
 	}()
 
-	if _, err = io.Copy(destFile, srcFile); err != nil {
-		_ = os.Remove(dest)
-		return fmt.Errorf("copy failed: %w", err)
-	}
-
-	if err := destFile.Sync(); err != nil {
-		return fmt.Errorf("failed to sync destination file: %w", err)
-	}
-
-	return nil
+	_, err = io.Copy(destFile, srcFile)
+	return err
 }
