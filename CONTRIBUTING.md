@@ -81,8 +81,8 @@ golangci-lint run
 1. Bump version in code/comments if needed
 2. Create version tag:
    ```bash
-   git tag -a v1.2.0 -m "Release v1.2.0"
-   git push origin v1.2.0
+   git tag -a v1.0.0 -m "Release v1.0.0"
+   git push origin v1.0.0
    ```
 3. GitHub Actions will automatically create release
 
