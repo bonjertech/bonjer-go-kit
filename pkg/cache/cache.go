@@ -2,7 +2,7 @@ package cache
 
 import (
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
-	"github.com/redis/go-redis/v9"
+	redis "github.com/redis/go-redis/v9"
 )
 
 type Cache struct {
