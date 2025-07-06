@@ -3,7 +3,7 @@ package firebase
 import (
 	"time"
 
-	"github.com/appleboy/go-fcm"
+	fcm "github.com/appleboy/go-fcm"
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
 )
 

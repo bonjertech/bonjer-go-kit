@@ -2,7 +2,7 @@ package storage
 
 import (
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
-	"github.com/minio/minio-go/v7"
+	minio "github.com/minio/minio-go/v7"
 )
 
 type Storage struct {

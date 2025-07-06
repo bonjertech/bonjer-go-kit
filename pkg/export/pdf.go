@@ -11,10 +11,12 @@ import (
 	"github.com/pdfcpu/pdfcpu/pkg/api"
 )
 
-func (pkg *Export) PdfDownload(url string) (pdf []byte, err error) {
-	const maxRetries = 3
-	const delay = 5 * time.Second
+var (
+	maxRetries = 3
+	delay      = 5 * time.Second
+)
 
+func (pkg *Export) PdfDownload(url string) (pdf []byte, err error) {
 	for range maxRetries {
 		method := "GET"
 		client := &http.Client{}

@@ -3,7 +3,7 @@ package export
 import (
 	"fmt"
 
-	"github.com/xuri/excelize/v2"
+	excelize "github.com/xuri/excelize/v2"
 )
 
 type XlsxGenerate struct {

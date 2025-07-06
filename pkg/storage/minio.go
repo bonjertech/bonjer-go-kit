@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
-	"github.com/minio/minio-go/v7"
+	minio "github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 )
 

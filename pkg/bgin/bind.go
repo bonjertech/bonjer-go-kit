@@ -8,14 +8,14 @@ import (
 	"github.com/go-playground/locales/en"
 	"github.com/go-playground/locales/id"
 	ut "github.com/go-playground/universal-translator"
-	"github.com/go-playground/validator/v10"
+	validator "github.com/go-playground/validator/v10"
 	en_translations "github.com/go-playground/validator/v10/translations/en"
 	id_translations "github.com/go-playground/validator/v10/translations/id"
 )
 
-func (c *Context) Bind(obj any) error {
+func (pkg *Context) Bind(obj any) error {
 	// Get language from header
-	acceptLanguage := c.Headers.Language
+	acceptLanguage := pkg.Headers.Language
 
 	// Initialize validator
 	validate := validator.New()
@@ -37,7 +37,7 @@ func (c *Context) Bind(obj any) error {
 		uni := ut.New(locale, locale)
 		trans, _ = uni.GetTranslator("id")
 		if err := id_translations.RegisterDefaultTranslations(validate, trans); err != nil {
-			c.ResponseError(http.StatusInternalServerError, err)
+			pkg.ResponseError(http.StatusInternalServerError, err)
 			return err
 		}
 	default:
@@ -45,14 +45,14 @@ func (c *Context) Bind(obj any) error {
 		uni := ut.New(locale, locale)
 		trans, _ = uni.GetTranslator("en")
 		if err := en_translations.RegisterDefaultTranslations(validate, trans); err != nil {
-			c.ResponseError(http.StatusInternalServerError, err)
+			pkg.ResponseError(http.StatusInternalServerError, err)
 			return err
 		}
 	}
 
 	// Bind JSON data
-	if err := c.ShouldBindJSON(obj); err != nil {
-		c.ResponseError(http.StatusBadRequest, err)
+	if err := pkg.ShouldBindJSON(obj); err != nil {
+		pkg.ResponseError(http.StatusBadRequest, err)
 		return err
 	}
 
@@ -60,7 +60,7 @@ func (c *Context) Bind(obj any) error {
 	if err := validate.Struct(obj); err != nil {
 		errs, ok := err.(validator.ValidationErrors)
 		if !ok {
-			c.ResponseError(http.StatusBadRequest, err)
+			pkg.ResponseError(http.StatusBadRequest, err)
 			return err
 		}
 
@@ -71,7 +71,7 @@ func (c *Context) Bind(obj any) error {
 				Message: strings.ReplaceAll(e.Translate(trans), "_", " "),
 			})
 		}
-		c.ResponseErrors(http.StatusBadRequest, errorResponses)
+		pkg.ResponseErrors(http.StatusBadRequest, errorResponses)
 		return err
 	}
 

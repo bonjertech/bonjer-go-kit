@@ -9,6 +9,7 @@ type Logger struct {
 }
 
 func NewLogger(lgr *logrus.Logger) *Logger {
+	
 	return &Logger{
 		Logrus: lgr,
 	}

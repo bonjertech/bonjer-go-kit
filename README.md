@@ -39,8 +39,21 @@ go get github.com/bonjertech/bonjer-gokit@latest
 
 ```go
 import (
-  "github.com/bonjertech/bonjer-gokit/pkg/utils"
-  "github.com/bonjertech/bonjer-gokit/pkg/logging"
+  "github.com/bonjertech/bonjer-gokit/pkg/bgin"
+  "github.com/bonjertech/bonjer-gokit/pkg/bot"
+  "github.com/bonjertech/bonjer-gokit/pkg/cache"
+  "github.com/bonjertech/bonjer-gokit/pkg/config"
+  "github.com/bonjertech/bonjer-gokit/pkg/export"
+  "github.com/bonjertech/bonjer-gokit/pkg/firebase"
+  "github.com/bonjertech/bonjer-gokit/pkg/jwt"
+  "github.com/bonjertech/bonjer-gokit/pkg/log"
+  "github.com/bonjertech/bonjer-gokit/pkg/middleware"
+  "github.com/bonjertech/bonjer-gokit/pkg/nosql"
+  "github.com/bonjertech/bonjer-gokit/pkg/options"
+  "github.com/bonjertech/bonjer-gokit/pkg/sql"
+  "github.com/bonjertech/bonjer-gokit/pkg/storage"
+  "github.com/bonjertech/bonjer-gokit/pkg/util"
+  "github.com/bonjertech/bonjer-gokit/pkg/validator"
 )
 
 func main() {

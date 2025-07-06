@@ -9,6 +9,7 @@ import (
 )
 
 type Headers struct {
+	ClientIp       string
 	Company        int64
 	Theme          string
 	Language       string
@@ -24,6 +25,7 @@ func GetHeaders(c *gin.Context) *Headers {
 	}
 
 	return &Headers{
+		ClientIp:       getClientIP(c),
 		Company:        parseCompanyHeader(c),
 		Theme:          getHeaderWithDefault(c, "Theme", "light"),
 		Language:       getHeaderWithDefault(c, "Language", "en"),
@@ -48,7 +50,7 @@ func defaultHeaders() *Headers {
 
 // getHeaderWithDefault gets header value or returns default if empty
 func getHeaderWithDefault(c *gin.Context, key, defaultValue string) string {
-	if value := c.GetHeader(key); value != "" {
+	if value := c.Request.Header.Get(key); value != "" {
 		return value
 	}
 	return defaultValue
@@ -56,7 +58,7 @@ func getHeaderWithDefault(c *gin.Context, key, defaultValue string) string {
 
 // parseCompanyHeader parses Company header to int64
 func parseCompanyHeader(c *gin.Context) int64 {
-	companyStr := c.GetHeader("Company")
+	companyStr := c.Request.Header.Get("Company")
 	if companyStr == "" {
 		return 0
 	}
@@ -68,17 +70,17 @@ func parseCompanyHeader(c *gin.Context) int64 {
 	return company
 }
 
-func (c *Context) GetClientIP() string {
+func getClientIP(c *gin.Context) string {
 	// Check X-Forwarded-For first
-	if xForwardedFor := c.GetHeader("X-Forwarded-For"); xForwardedFor != "" {
+	if xForwardedFor := c.Request.Header.Get("X-Forwarded-For"); xForwardedFor != "" {
 		ips := strings.Split(xForwardedFor, ",")
 		return strings.TrimSpace(ips[0])
 	}
 
 	// Fallback to RemoteAddr
-	ip, _, err := net.SplitHostPort(c.Context.Request.RemoteAddr)
+	ip, _, err := net.SplitHostPort(c.Request.RemoteAddr)
 	if err != nil {
-		return c.Context.Request.RemoteAddr
+		return c.Request.RemoteAddr
 	}
 
 	return ip
