@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 )
 
 // IsValidInt checks if a string can be converted to an integer.
@@ -28,15 +27,13 @@ func (pkg *Validator) IsValidBool(s string) bool {
 }
 
 // HasMinLength checks if the length of a string meets the minimum length.
-// Uses utf8.RuneCountInString to support Unicode characters.
 func (pkg *Validator) HasMinLength(s string, min int) bool {
-	return utf8.RuneCountInString(s) >= min
+	return len([]rune(s)) >= min
 }
 
 // HasMaxLength checks if the length of a string does not exceed the maximum length.
-// Uses utf8.RuneCountInString to support Unicode characters.
 func (pkg *Validator) HasMaxLength(s string, max int) bool {
-	return utf8.RuneCountInString(s) <= max
+	return len([]rune(s)) <= max
 }
 
 // IsWithinRangeInt checks if an integer is within the min and max range (inclusive).

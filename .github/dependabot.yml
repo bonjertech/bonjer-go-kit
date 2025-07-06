@@ -5,4 +5,6 @@ updates:
     schedule:
       interval: "weekly"
     reviewers:
-      - "bonjertech-team"
+      - "username-github-anda"
+    labels:
+      - "dependencies"

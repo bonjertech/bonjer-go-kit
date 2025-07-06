@@ -12,8 +12,8 @@ import (
 )
 
 var (
-	maxRetries = 3
-	delay      = 5 * time.Second
+	maxRetries int           = 3
+	delay      time.Duration = 5 * time.Second
 )
 
 func (pkg *Export) PdfDownload(url string) (pdf []byte, err error) {
