@@ -17,7 +17,7 @@ var (
 )
 
 func (pkg *Export) PdfDownload(url string) (pdf []byte, err error) {
-	for range maxRetries {
+	for i := 0; i < maxRetries; i++ {
 		method := "GET"
 		client := &http.Client{}
 
@@ -41,10 +41,10 @@ func (pkg *Export) PdfDownload(url string) (pdf []byte, err error) {
 			time.Sleep(delay)
 			continue
 		}
-		err = res.Body.Close()
-		if err != nil {
-			time.Sleep(delay)
-			continue
+
+		closeErr := res.Body.Close()
+		if closeErr != nil {
+			pkg.log.Logrus.Error("failed to close response body", closeErr)
 		}
 
 		if res.StatusCode == http.StatusOK {
