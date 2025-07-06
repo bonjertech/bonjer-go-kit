@@ -76,9 +76,9 @@ func (c *Context) GetClientIP() string {
 	}
 
 	// Fallback to RemoteAddr
-	ip, _, err := net.SplitHostPort(c.Request.RemoteAddr)
+	ip, _, err := net.SplitHostPort(c.Context.Request.RemoteAddr)
 	if err != nil {
-		return c.Request.RemoteAddr
+		return c.Context.Request.RemoteAddr
 	}
 
 	return ip

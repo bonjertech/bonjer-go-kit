@@ -4,24 +4,27 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/bonjertech/bonjer-gokit/pkg/bgin"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
 )
 
 func (m *Middleware) Logger() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		ctx := bgin.NewContext(c)
+
 		start := time.Now()
 
 		logField := logrus.Fields{
-			"status":     c.Writer.Status(),
-			"method":     c.Request.Method,
-			"path":       c.Request.URL.Path,
+			"status":     ctx.Writer.Status(),
+			"method":     ctx.Request.Method,
+			"path":       ctx.Request.URL.Path,
 			"latency":    fmt.Sprintf("%.3fs", time.Since(start).Seconds()),
-			"client_ip":  c.ClientIP(),
-			"user_agent": c.Request.UserAgent(),
+			"client_ip":  ctx.ClientIP(),
+			"user_agent": ctx.Request.UserAgent(),
 		}
 
-		c.Next()
+		ctx.Next()
 
 		m.Options.Log.Logrus.WithFields(logField).Info("Http Request")
 	}

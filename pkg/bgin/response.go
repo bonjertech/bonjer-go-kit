@@ -41,8 +41,8 @@ func (c *Context) ResponseData(status int, data interface{}) {
 
 func (c *Context) ResponseDataList(status int, data interface{}, total int64) {
 	// Default pagination values
-	page, _ := strconv.ParseInt(c.DefaultQuery("page", "1"), 10, 64)
-	perPage, _ := strconv.ParseInt(c.DefaultQuery("per_page", "10"), 10, 64)
+	page, _ := strconv.ParseInt(c.Context.DefaultQuery("page", "1"), 10, 64)
+	perPage, _ := strconv.ParseInt(c.Context.DefaultQuery("per_page", "10"), 10, 64)
 
 	// Ensure reasonable values
 	if page < 1 {

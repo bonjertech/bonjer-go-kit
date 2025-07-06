@@ -21,25 +21,25 @@ func (m *Middleware) AuthorizeExternalTiktok() gin.HandlerFunc {
 
 		if authorization == "" {
 			ctx.ResponseError(http.StatusUnauthorized, nil)
-			c.Abort()
+			ctx.Abort()
 			return
 		} else {
 			appKey := m.Options.Config.TiktokApiAppKey
 			appSecret := m.Options.Config.TiktokApiAppSecret
 			input := appKey
 
-			mediaType, _, _ := mime.ParseMediaType(c.GetHeader("Content-Type"))
+			mediaType, _, _ := mime.ParseMediaType(ctx.GetHeader("Content-Type"))
 			if mediaType != "multipart/form-data" {
-				body, _ := io.ReadAll(c.Request.Body)
+				body, _ := io.ReadAll(ctx.Request.Body)
 				input += string(body)
-				c.Request.Body = io.NopCloser(bytes.NewReader(body))
+				ctx.Request.Body = io.NopCloser(bytes.NewReader(body))
 			}
 
 			h := hmac.New(sha256.New, []byte(appSecret))
 			if _, err := h.Write([]byte(input)); err != nil {
 				m.Options.Log.Logrus.Error("failed signature generate sha256", err)
 				ctx.ResponseError(http.StatusUnauthorized, nil)
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
@@ -47,11 +47,11 @@ func (m *Middleware) AuthorizeExternalTiktok() gin.HandlerFunc {
 
 			if authorization != sign {
 				ctx.ResponseError(http.StatusUnauthorized, errors.New("invalid token"))
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
-			c.Next()
+			ctx.Next()
 		}
 	}
 }

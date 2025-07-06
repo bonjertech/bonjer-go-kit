@@ -20,13 +20,13 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 
 		if authorization == "" {
 			ctx.ResponseError(http.StatusUnauthorized, nil)
-			c.Abort()
+			ctx.Abort()
 			return
 		} else {
 			match, err := regexp.MatchString("^Bearer .+", authorization)
 			if err != nil || !match {
 				ctx.ResponseError(http.StatusUnauthorized, nil)
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
@@ -37,7 +37,7 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 			if err != nil {
 				m.Options.Log.Logrus.Debug(err)
 				ctx.ResponseError(http.StatusUnauthorized, errors.New("invalid token"))
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
@@ -45,7 +45,7 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 			if !isValid {
 				m.Options.Log.Logrus.Debug(err)
 				ctx.ResponseError(http.StatusUnauthorized, errors.New("invalid token"))
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
@@ -54,14 +54,14 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 			if savedToken != tokenString[1] {
 				m.Options.Log.Logrus.Debug(err)
 				ctx.ResponseError(http.StatusUnauthorized, errors.New("invalid token"))
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
 			if claims.ExpiresAt <= time.Now().Unix() {
 				m.Options.Log.Logrus.Debug(err)
 				ctx.ResponseError(http.StatusUnauthorized, errors.New("expired token"))
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
@@ -81,14 +81,14 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 			if !isAllowedPermission {
 				m.Options.Log.Logrus.Debug(err)
 				ctx.ResponseError(http.StatusForbidden, errors.New("forbidden"))
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
-			c.Set("user_id", claims.UserID)
-			c.Set("company_ids", claims.CompanyIds)
-			c.Set("permission_codes", claims.PermissionCodes)
-			c.Next()
+			ctx.Set("user_id", claims.UserID)
+			ctx.Set("company_ids", claims.CompanyIds)
+			ctx.Set("permission_codes", claims.PermissionCodes)
+			ctx.Next()
 		}
 	}
 }

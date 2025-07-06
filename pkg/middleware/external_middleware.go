@@ -19,13 +19,13 @@ func (m *Middleware) AuthorizeExternal() gin.HandlerFunc {
 
 		if authorization == "" {
 			ctx.ResponseError(http.StatusUnauthorized, nil)
-			c.Abort()
+			ctx.Abort()
 			return
 		} else {
 			match, err := regexp.MatchString("^Basic .+", authorization)
 			if err != nil || !match {
 				ctx.ResponseError(http.StatusUnauthorized, nil)
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
@@ -40,11 +40,11 @@ func (m *Middleware) AuthorizeExternal() gin.HandlerFunc {
 
 			if token != encoded {
 				ctx.ResponseError(http.StatusUnauthorized, errors.New("invalid token"))
-				c.Abort()
+				ctx.Abort()
 				return
 			}
 
-			c.Next()
+			ctx.Next()
 		}
 	}
 }
