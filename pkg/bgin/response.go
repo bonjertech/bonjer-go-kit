@@ -24,7 +24,7 @@ type ErrorResponse struct {
 }
 
 func (c *Context) ResponseMessage(status int) {
-	c.JSON(status, Response{
+	c.Context.JSON(status, Response{
 		Status:  status,
 		Message: http.StatusText(status),
 	})
@@ -36,7 +36,7 @@ func (c *Context) ResponseData(status int, data interface{}) {
 		Message: http.StatusText(status),
 		Data:    data,
 	}
-	c.JSON(status, response)
+	c.Context.JSON(status, response)
 }
 
 func (c *Context) ResponseDataList(status int, data interface{}, total int64) {
@@ -67,7 +67,7 @@ func (c *Context) ResponseDataList(status int, data interface{}, total int64) {
 		LastPage:    lastPage,
 	}
 
-	c.JSON(status, response)
+	c.Context.JSON(status, response)
 }
 
 func (c *Context) ResponseError(status int, err error) {
@@ -80,7 +80,7 @@ func (c *Context) ResponseError(status int, err error) {
 		response.Error = err.Error()
 	}
 
-	c.AbortWithStatusJSON(status, response)
+	c.Context.AbortWithStatusJSON(status, response)
 }
 
 func (c *Context) ResponseErrors(status int, errors []ErrorResponse) {
@@ -90,5 +90,5 @@ func (c *Context) ResponseErrors(status int, errors []ErrorResponse) {
 		Errors:  errors,
 	}
 
-	c.AbortWithStatusJSON(status, response)
+	c.Context.AbortWithStatusJSON(status, response)
 }

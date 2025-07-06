@@ -1,7 +1,9 @@
 package bgin
 
 import (
+	"net"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -64,4 +66,20 @@ func parseCompanyHeader(c *gin.Context) int64 {
 		return 0
 	}
 	return company
+}
+
+func (c *Context) GetClientIP() string {
+	// Check X-Forwarded-For first
+	if xForwardedFor := c.GetHeader("X-Forwarded-For"); xForwardedFor != "" {
+		ips := strings.Split(xForwardedFor, ",")
+		return strings.TrimSpace(ips[0])
+	}
+
+	// Fallback to RemoteAddr
+	ip, _, err := net.SplitHostPort(c.Request.RemoteAddr)
+	if err != nil {
+		return c.Request.RemoteAddr
+	}
+
+	return ip
 }
