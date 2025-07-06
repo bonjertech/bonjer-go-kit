@@ -10,7 +10,8 @@ type JWT struct {
 
 type UserClaim struct {
 	jwt.StandardClaims
-	UserID          int64    `json:"user_id"`
+	UserId          int64    `json:"user_id"`
+	IpAddr          string   `json:"ip"`
 	CompanyIds      []int64  `json:"company_ids"`
 	PermissionCodes []string `json:"permission_codes"`
 	ExpiresAt       int64    `json:"exp"`

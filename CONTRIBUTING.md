@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- Go 1.24+ ([install guide](https://go.dev/doc/install))
+- Go 1.23+ ([install guide](https://go.dev/doc/install))
 - Git
 - GitHub account
 

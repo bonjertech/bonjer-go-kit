@@ -49,7 +49,7 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 				return
 			}
 
-			cacheKey := fmt.Sprintf("auth:user_id=%d", claims.UserID)
+			cacheKey := fmt.Sprintf("auth:user_id=%d", claims.UserId)
 			savedToken, _ := m.Options.Cache.RedisClient.Get(ctx, cacheKey).Result()
 			if savedToken != tokenString[1] {
 				m.Options.Log.Logrus.Debug(err)
@@ -85,7 +85,7 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 				return
 			}
 
-			ctx.Set("user_id", claims.UserID)
+			ctx.Set("user_id", claims.UserId)
 			ctx.Set("company_ids", claims.CompanyIds)
 			ctx.Set("permission_codes", claims.PermissionCodes)
 			ctx.Next()
