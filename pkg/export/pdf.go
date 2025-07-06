@@ -59,7 +59,7 @@ func (pkg *Export) PdfDownload(url string) (pdf []byte, err error) {
 func (pkg *Export) PdfBuild(pdf []byte) (outputPath string, err error) {
 	outputPath = "./public/" + uuid.NewString() + ".pdf"
 
-	err = os.WriteFile(outputPath, pdf, 0644)
+	err = os.WriteFile(outputPath, pdf, 0600)
 	if err != nil {
 		return
 	}
