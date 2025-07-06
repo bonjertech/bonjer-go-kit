@@ -1,18 +1,24 @@
 package firebase
 
 import (
+	"time"
+
 	"github.com/appleboy/go-fcm"
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
 )
 
+const (
+	defaultTimeout = 10 * time.Second
+)
+
 type Firebase struct {
-	config    *config.Env
-	FcmClient *fcm.Client
+	config            *config.Env
+	FirebaseMessaging *fcm.Client
 }
 
-func NewFirebase(cfg *config.Env, fcmClient *fcm.Client) *Firebase {
+func NewFirebase(cfg *config.Env, firebaseMessaging *fcm.Client) *Firebase {
 	return &Firebase{
-		config:    cfg,
-		FcmClient: fcmClient,
+		config:            cfg,
+		FirebaseMessaging: firebaseMessaging,
 	}
 }

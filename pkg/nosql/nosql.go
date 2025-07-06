@@ -2,7 +2,6 @@ package nosql
 
 import (
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
-
 	"go.mongodb.org/mongo-driver/mongo"
 )
 

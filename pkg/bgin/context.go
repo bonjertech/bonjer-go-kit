@@ -2,7 +2,6 @@ package bgin
 
 import (
 	"net"
-	"net/url"
 	"strconv"
 	"strings"
 
@@ -26,107 +25,114 @@ func NewContext(c *gin.Context) *Context {
 }
 
 func GetFilters(c *gin.Context) *Filters {
-	var err error
+	const (
+		defaultPage    = 1
+		defaultPerPage = 10
+		defaultSort    = "id desc"
+	)
 
-	var page, perPage int
-	if c.DefaultQuery("page", "") != "" {
-		page, err = strconv.Atoi(c.DefaultQuery("page", ""))
-		if err != nil {
-			page = 1
+	var (
+		page, perPage int
+		err           error
+	)
+
+	// Handle pagination
+	pageStr := c.DefaultQuery("page", "")
+	if pageStr != "" {
+		page, err = strconv.Atoi(pageStr)
+		if err != nil || page < 1 {
+			page = defaultPage
 		}
+	} else {
+		page = defaultPage
 	}
-	if c.DefaultQuery("per_page", "") != "" {
-		perPage, err = strconv.Atoi(c.DefaultQuery("per_page", ""))
-		if err != nil {
-			perPage = 10
+
+	perPageStr := c.DefaultQuery("per_page", "")
+	if perPageStr != "" {
+		perPage, err = strconv.Atoi(perPageStr)
+		if err != nil || perPage < 1 {
+			perPage = defaultPerPage
 		}
+	} else {
+		perPage = defaultPerPage
 	}
 
-	filtersLimit := perPage
-	filtersOffset := (page - 1) * perPage
-
-	var search string
-	if c.DefaultQuery("search", "") != "" {
-		search = "%" + c.DefaultQuery("search", "") + "%"
+	// Handle search
+	search := ""
+	if searchQuery := c.DefaultQuery("search", ""); searchQuery != "" {
+		search = "%" + searchQuery + "%"
 	}
-	filtersSearch := search
 
+	// Handle status IDs
 	var statusIds []int64
-	if c.DefaultQuery("status_ids", "") != "" {
-		arrStr := strings.Split(c.DefaultQuery("status_ids", ""), ",")
+	if statusIdsStr := c.DefaultQuery("status_ids", ""); statusIdsStr != "" {
+		arrStr := strings.Split(statusIdsStr, ",")
 		for _, s := range arrStr {
 			if s != "" {
-				v, _ := strconv.ParseInt(s, 10, 64)
-				statusIds = append(statusIds, v)
+				if v, err := strconv.ParseInt(s, 10, 64); err == nil {
+					statusIds = append(statusIds, v)
+				}
 			}
 		}
 	}
-	filtersStatusIds := statusIds
 
-	var sortBy string
-	sort := c.DefaultQuery("sort", "")
-	if sort != "" {
-		sortBy = c.DefaultQuery("sort_by", "id")
+	// Handle sorting
+	sortBy := defaultSort
+	if sort := c.DefaultQuery("sort", ""); sort != "" {
+		sortField := c.DefaultQuery("sort_by", "id")
 		switch sort {
 		case "ascend":
-			sortBy += " asc"
+			sortBy = sortField + " asc"
 		case "descend":
-			sortBy += " desc"
-		default:
-			sortBy += " desc"
+			sortBy = sortField + " desc"
 		}
 	}
-	filtersSortBy := sortBy
 
+	// Handle other conditions
 	filtersConditions := make(map[string]string)
+	queries := c.Request.URL.Query()
 
-	var queries url.Values
-	if c.Request != nil {
-		queries = c.Request.URL.Query()
-	}
-
-	keys := make([]string, len(queries))
-	idx := 0
-	for k := range queries {
-		if k != "page" &&
-			k != "per_page" &&
-			k != "search" &&
-			k != "status_ids" &&
-			k != "sort" &&
-			k != "sort_by" {
-			keys[idx] = k
-			idx++
+	for key, values := range queries {
+		if len(values) == 0 {
+			continue
 		}
-	}
-	for _, key := range keys {
-		filtersConditions[key] = c.DefaultQuery(key, "")
+
+		if key != "page" && key != "per_page" && key != "search" &&
+			key != "status_ids" && key != "sort" && key != "sort_by" {
+			filtersConditions[key] = values[0]
+		}
 	}
 
 	return &Filters{
-		Limit:      filtersLimit,
-		Offset:     filtersOffset,
-		Search:     filtersSearch,
+		Limit:      perPage,
+		Offset:     (page - 1) * perPage,
+		Search:     search,
 		Conditions: filtersConditions,
-		StatusIds:  filtersStatusIds,
-		SortBy:     filtersSortBy,
+		StatusIds:  statusIds,
+		SortBy:     sortBy,
 	}
-
 }
 
-func (pkg *Context) SetFilters(query string) {
-	pkg.Filters.Conditions[query] = pkg.DefaultQuery(query, "")
+func (c *Context) SetFilters(query string) {
+	if c.Filters == nil {
+		c.Filters = &Filters{
+			Conditions: make(map[string]string),
+		}
+	}
+	c.Filters.Conditions[query] = c.DefaultQuery(query, "")
 }
 
-func (pkg *Context) GetClientIP() string {
-	xForwardedFor := pkg.GetHeader("X-Forwarded-For")
-	if xForwardedFor != "" {
+func (c *Context) GetClientIP() string {
+	// Check X-Forwarded-For first
+	if xForwardedFor := c.GetHeader("X-Forwarded-For"); xForwardedFor != "" {
 		ips := strings.Split(xForwardedFor, ",")
 		return strings.TrimSpace(ips[0])
 	}
 
-	ip, _, err := net.SplitHostPort(pkg.Request.RemoteAddr)
+	// Fallback to RemoteAddr
+	ip, _, err := net.SplitHostPort(c.Request.RemoteAddr)
 	if err != nil {
-		return pkg.Request.RemoteAddr
+		return c.Request.RemoteAddr
 	}
 
 	return ip

@@ -2,61 +2,147 @@ package firebase
 
 import (
 	"context"
+	"fmt"
 
 	"firebase.google.com/go/v4/messaging"
-	"github.com/appleboy/go-fcm"
+	fcm "github.com/appleboy/go-fcm"
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
 )
 
-func ConnectFirebaseMessaging(cfg *config.Env) (fcmClient *fcm.Client, err error) {
-	ctx := context.TODO()
-	fcmClient, err = fcm.NewClient(
+func ConnectFirebaseMessaging(cfg *config.Env) (*fcm.Client, error) {
+	if cfg == nil {
+		return nil, fmt.Errorf("firebase configuration cannot be nil")
+	}
+
+	if cfg.FirebaseMessagingKeyPath == "" {
+		return nil, fmt.Errorf("firebase messaging key path is required")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
+	defer cancel()
+
+	client, err := fcm.NewClient(
 		ctx,
 		fcm.WithCredentialsFile(cfg.FirebaseMessagingKeyPath),
 	)
 	if err != nil {
-		return
+		return nil, fmt.Errorf("failed to initialize FCM client: %w", err)
 	}
 
-	return
+	return client, nil
 }
 
-func (pkg *Firebase) MessagingSendSingle(token string, data map[string]string) (successCount int, failureCount int, err error) {
-	ctx := context.TODO()
+// MessagingSendSingle sends a message to a single device
+func (pkg *Firebase) MessagingSendSingle(token string, data map[string]string) (int, int, error) {
+	if token == "" {
+		return 0, 0, fmt.Errorf("device token cannot be empty")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
+	defer cancel()
 
 	message := &messaging.Message{
 		Token: token,
 		Data:  data,
 	}
 
-	resp, err := pkg.FcmClient.Send(
-		ctx,
-		message,
-	)
+	resp, err := pkg.FirebaseMessaging.Send(ctx, message)
 	if err != nil {
-		return
+		return 0, 0, fmt.Errorf("failed to send message: %w", err)
 	}
 
-	successCount = resp.SuccessCount
-	failureCount = resp.FailureCount
-	return
+	return resp.SuccessCount, resp.FailureCount, nil
 }
 
-func (pkg *Firebase) MessagingSendTopic(topic string, data map[string]string) (successCount int, failureCount int, err error) {
-	ctx := context.TODO()
-
-	resp, err := pkg.FcmClient.Send(
-		ctx,
-		&messaging.Message{
-			Topic: topic,
-			Data:  data,
-		},
-	)
-	if err != nil {
-		return
+// SendMulticast sends a message to multiple devices (up to 500 tokens)
+func (pkg *Firebase) SendMulticast(tokens []string, data map[string]string) (int, int, error) {
+	if len(tokens) == 0 {
+		return 0, 0, fmt.Errorf("tokens list cannot be empty")
+	}
+	if len(tokens) > 500 {
+		return 0, 0, fmt.Errorf("cannot send to more than 500 tokens at once")
 	}
 
-	successCount = resp.SuccessCount
-	failureCount = resp.FailureCount
-	return
+	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
+	defer cancel()
+
+	message := &messaging.MulticastMessage{
+		Tokens: tokens,
+		Data:   data,
+	}
+
+	resp, err := pkg.FirebaseMessaging.SendMulticast(ctx, message)
+	if err != nil {
+		return 0, 0, fmt.Errorf("failed to send multicast message: %w", err)
+	}
+
+	return resp.SuccessCount, resp.FailureCount, nil
+}
+
+// MessagingSendTopic sends a message to a topic
+func (pkg *Firebase) MessagingSendTopic(topic string, data map[string]string) (int, int, error) {
+	if topic == "" {
+		return 0, 0, fmt.Errorf("topic cannot be empty")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
+	defer cancel()
+
+	message := &messaging.Message{
+		Topic: topic,
+		Data:  data,
+	}
+
+	resp, err := pkg.FirebaseMessaging.Send(ctx, message)
+	if err != nil {
+		return 0, 0, fmt.Errorf("failed to send topic message: %w", err)
+	}
+
+	return resp.SuccessCount, resp.FailureCount, nil
+}
+
+// SubscribeTopic subscribes devices to a topic
+func (pkg *Firebase) SubscribeTopic(tokens []string, topic string) error {
+	if len(tokens) == 0 {
+		return fmt.Errorf("tokens list cannot be empty")
+	}
+	if topic == "" {
+		return fmt.Errorf("topic cannot be empty")
+	}
+	if len(tokens) > 1000 {
+		return fmt.Errorf("cannot subscribe more than 1000 tokens at once")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
+	defer cancel()
+
+	_, err := pkg.FirebaseMessaging.SubscribeTopic(ctx, tokens, topic)
+	if err != nil {
+		return fmt.Errorf("failed to subscribe to topic: %w", err)
+	}
+
+	return nil
+}
+
+// UnsubscribeTopic unsubscribes devices from a topic
+func (pkg *Firebase) UnsubscribeTopic(tokens []string, topic string) error {
+	if len(tokens) == 0 {
+		return fmt.Errorf("tokens list cannot be empty")
+	}
+	if topic == "" {
+		return fmt.Errorf("topic cannot be empty")
+	}
+	if len(tokens) > 1000 {
+		return fmt.Errorf("cannot unsubscribe more than 1000 tokens at once")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
+	defer cancel()
+
+	_, err := pkg.FirebaseMessaging.UnsubscribeTopic(ctx, tokens, topic)
+	if err != nil {
+		return fmt.Errorf("failed to unsubscribe from topic: %w", err)
+	}
+
+	return nil
 }

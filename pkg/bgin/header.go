@@ -17,70 +17,51 @@ type Headers struct {
 }
 
 func GetHeaders(c *gin.Context) *Headers {
-	theme := ""
-	if c.Request != nil {
-		theme = c.GetHeader("Theme")
-	}
-	if theme == "" {
-		theme = "light"
-	}
-
-	language := ""
-	if c.Request != nil {
-		language = c.GetHeader("Language")
-	}
-	if language == "" {
-		language = "en"
-	}
-
-	dateFormat := ""
-	if c.Request != nil {
-		dateFormat = c.GetHeader("DateFormat")
-	}
-	if dateFormat == "" {
-		dateFormat = "DD/MM/YYYY HH:mm:ss"
-	}
-
-	numberDigit := ""
-	if c.Request != nil {
-		numberDigit = c.GetHeader("NumberDigit")
-	}
-	if numberDigit == "" {
-		numberDigit = "0"
-	}
-
-	currencyFormat := ""
-	if c.Request != nil {
-		currencyFormat = c.GetHeader("CurrencyFormat")
-	}
-	if currencyFormat == "" {
-		currencyFormat = "IDR"
-	}
-
-	timezone := ""
-	if c.Request != nil {
-		timezone = c.GetHeader("Timezone")
-	}
-	if timezone == "" {
-		timezone = "Asia/Jakarta"
-	}
-
-	var company int64
-	companyStr := ""
-	if c.Request != nil {
-		companyStr = c.GetHeader("Company")
-	}
-	if companyStr != "" {
-		company, _ = strconv.ParseInt(companyStr, 10, 64)
+	if c == nil || c.Request == nil {
+		return defaultHeaders()
 	}
 
 	return &Headers{
-		Company:        company,
-		Theme:          theme,
-		Language:       language,
-		DateFormat:     dateFormat,
-		NumberDigit:    numberDigit,
-		CurrencyFormat: currencyFormat,
-		Timezone:       timezone,
+		Company:        parseCompanyHeader(c),
+		Theme:          getHeaderWithDefault(c, "Theme", "light"),
+		Language:       getHeaderWithDefault(c, "Language", "en"),
+		DateFormat:     getHeaderWithDefault(c, "DateFormat", "DD/MM/YYYY HH:mm:ss"),
+		NumberDigit:    getHeaderWithDefault(c, "NumberDigit", "0"),
+		CurrencyFormat: getHeaderWithDefault(c, "CurrencyFormat", "IDR"),
+		Timezone:       getHeaderWithDefault(c, "Timezone", "Asia/Jakarta"),
 	}
+}
+
+// defaultHeaders returns headers with default values
+func defaultHeaders() *Headers {
+	return &Headers{
+		Theme:          "light",
+		Language:       "en",
+		DateFormat:     "DD/MM/YYYY HH:mm:ss",
+		NumberDigit:    "0",
+		CurrencyFormat: "IDR",
+		Timezone:       "Asia/Jakarta",
+	}
+}
+
+// getHeaderWithDefault gets header value or returns default if empty
+func getHeaderWithDefault(c *gin.Context, key, defaultValue string) string {
+	if value := c.GetHeader(key); value != "" {
+		return value
+	}
+	return defaultValue
+}
+
+// parseCompanyHeader parses Company header to int64
+func parseCompanyHeader(c *gin.Context) int64 {
+	companyStr := c.GetHeader("Company")
+	if companyStr == "" {
+		return 0
+	}
+
+	company, err := strconv.ParseInt(companyStr, 10, 64)
+	if err != nil {
+		return 0
+	}
+	return company
 }

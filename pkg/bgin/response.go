@@ -7,97 +7,88 @@ import (
 )
 
 type Response struct {
-	Status      int              `json:"status"`
-	Message     string           `json:"message"`
-	Data        *any             `json:"data,omitempty"`
-	Total       *int64           `json:"total,omitempty"`
-	PerPage     *int64           `json:"per_page,omitempty"`
-	CurrentPage *int64           `json:"current_page,omitempty"`
-	LastPage    *int64           `json:"last_page,omitempty"`
-	Errors      *[]ErrorResponse `json:"errors,omitempty"`
-	Error       *string          `json:"error,omitempty"`
+	Status      int             `json:"status"`
+	Message     string          `json:"message"`
+	Data        interface{}     `json:"data,omitempty"`
+	Total       int64           `json:"total,omitempty"`
+	PerPage     int64           `json:"per_page,omitempty"`
+	CurrentPage int64           `json:"current_page,omitempty"`
+	LastPage    int64           `json:"last_page,omitempty"`
+	Errors      []ErrorResponse `json:"errors,omitempty"`
+	Error       string          `json:"error,omitempty"`
 }
 
 type ErrorResponse struct {
-	Field   any    `json:"field"`
-	Message string `json:"message"`
+	Field   interface{} `json:"field"`
+	Message string      `json:"message"`
 }
 
-func (pkg *Context) ResponseMessage(status int) {
+func (c *Context) ResponseMessage(status int) {
+	c.JSON(status, Response{
+		Status:  status,
+		Message: http.StatusText(status),
+	})
+}
+
+func (c *Context) ResponseData(status int, data interface{}) {
 	response := Response{
 		Status:  status,
 		Message: http.StatusText(status),
+		Data:    data,
 	}
-
-	pkg.JSON(status, response)
+	c.JSON(status, response)
 }
 
-func (pkg *Context) ResponseData(status int, data any) {
+func (c *Context) ResponseDataList(status int, data interface{}, total int64) {
+	// Default pagination values
+	page, _ := strconv.ParseInt(c.DefaultQuery("page", "1"), 10, 64)
+	perPage, _ := strconv.ParseInt(c.DefaultQuery("per_page", "10"), 10, 64)
+
+	// Ensure reasonable values
+	if page < 1 {
+		page = 1
+	}
+	if perPage < 1 {
+		perPage = 10
+	}
+
+	lastPage := int64(0)
+	if perPage > 0 {
+		lastPage = int64(math.Ceil(float64(total) / float64(perPage)))
+	}
+
 	response := Response{
-		Status:  status,
-		Message: http.StatusText(status),
+		Status:      status,
+		Message:     http.StatusText(status),
+		Data:        data,
+		Total:       total,
+		PerPage:     perPage,
+		CurrentPage: page,
+		LastPage:    lastPage,
 	}
 
-	if data != nil {
-		response.Data = &data
-	}
-
-	pkg.JSON(status, response)
+	c.JSON(status, response)
 }
 
-func (pkg *Context) ResponseDataList(status int, data any, total int64) {
-	response := Response{
-		Status:  status,
-		Message: http.StatusText(status),
-	}
-
-	if data != nil {
-		response.Data = &data
-	}
-
-	if total != 0 {
-		page, _ := strconv.ParseInt(pkg.DefaultQuery("page", "1"), 10, 64)
-		perPage, _ := strconv.ParseInt(pkg.DefaultQuery("per_page", "10"), 10, 64)
-		response.Total = &total
-		response.PerPage = &perPage
-		response.CurrentPage = &page
-		lastPage := int64(math.Ceil(float64(total) / float64(perPage)))
-		response.LastPage = &lastPage
-	} else {
-		zero := int64(0)
-		response.Total = &zero
-		response.PerPage = &zero
-		response.CurrentPage = &zero
-		response.LastPage = &zero
-
-	}
-
-	pkg.JSON(status, response)
-}
-
-func (pkg *Context) ResponseError(status int, err error) {
+func (c *Context) ResponseError(status int, err error) {
 	response := Response{
 		Status:  status,
 		Message: http.StatusText(status),
 	}
 
 	if err != nil {
-		errMessage := err.Error()
-		response.Error = &errMessage
+		response.Error = err.Error()
 	}
-	pkg.JSON(status, response)
-	pkg.IsAborted()
+
+	c.AbortWithStatusJSON(status, response)
 }
 
-func (pkg *Context) ResponseErrors(status int, errors []ErrorResponse) {
+func (c *Context) ResponseErrors(status int, errors []ErrorResponse) {
 	response := Response{
 		Status:  status,
 		Message: http.StatusText(status),
+		Errors:  errors,
 	}
 
-	if errors != nil {
-		response.Errors = &errors
-	}
-	pkg.JSON(status, response)
-	pkg.IsAborted()
+	c.AbortWithStatusJSON(status, response)
 }

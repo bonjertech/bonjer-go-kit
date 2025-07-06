@@ -3,110 +3,296 @@ package nosql
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/mongo/readpref"
 )
 
-func (pkg *NoSql) ConnectDB(cfg *config.Env) (mongoClient *mongo.Client, err error) {
-	uri := fmt.Sprintf("mongodb://%s:%s@%s:%s", cfg.MongodbHost, cfg.MongodbPort, cfg.MongodbUsername, cfg.MongodbPassword)
-	mongoClient, err = mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		return
+const (
+	defaultTimeout     = 10 * time.Second
+	defaultMaxPoolSize = 100
+	defaultMinPoolSize = 10
+	defaultMaxIdleTime = 30 * time.Minute
+	defaultPingTimeout = 5 * time.Second
+)
+
+func ConnectDB(cfg *config.Env) (*mongo.Client, error) {
+	if cfg == nil {
+		return nil, fmt.Errorf("configuration cannot be nil")
 	}
-	defer func() {
-		if err = mongoClient.Disconnect(context.TODO()); err != nil {
-			return
-		}
-	}()
 
-	return
+	// Construct MongoDB URI
+	uri := fmt.Sprintf("mongodb://%s:%s@%s:%s",
+		cfg.MongodbUsername,
+		cfg.MongodbPassword,
+		cfg.MongodbHost,
+		cfg.MongodbPort,
+	)
+
+	// Set client options
+	clientOptions := options.Client().
+		ApplyURI(uri).
+		SetMaxPoolSize(defaultMaxPoolSize).
+		SetMinPoolSize(defaultMinPoolSize).
+		SetMaxConnIdleTime(defaultMaxIdleTime).
+		SetConnectTimeout(defaultTimeout).
+		SetServerSelectionTimeout(defaultTimeout)
+
+	// Connect to MongoDB
+	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
+	defer cancel()
+
+	client, err := mongo.Connect(ctx, clientOptions)
+	if err != nil {
+		return nil, fmt.Errorf("failed to connect to MongoDB: %w", err)
+	}
+
+	// Verify connection
+	pingCtx, pingCancel := context.WithTimeout(context.Background(), defaultPingTimeout)
+	defer pingCancel()
+
+	if err = client.Ping(pingCtx, readpref.Primary()); err != nil {
+		_ = client.Disconnect(ctx)
+		return nil, fmt.Errorf("failed to ping MongoDB: %w", err)
+	}
+
+	return client, nil
 }
 
-func (pkg *NoSql) Collection(client *mongo.Client, databaseName, collectionName string) *mongo.Collection {
-	return client.Database(databaseName).Collection(collectionName)
+// Collection returns a handle for a MongoDB collection
+func (n *NoSql) Collection(databaseName, collectionName string) *mongo.Collection {
+	return n.MongoClient.Database(databaseName).Collection(collectionName)
 }
 
-func (pkg *NoSql) FindDocument(coll *mongo.Collection, filter any, opts ...*options.FindOneOptions) (result any, err error) {
-	err = coll.FindOne(context.TODO(), filter, opts...).Decode(&result)
+// FindOne finds a single document
+func (n *NoSql) FindOne(ctx context.Context, coll *mongo.Collection, filter interface{}, result interface{}, opts ...*options.FindOneOptions) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	err := coll.FindOne(ctx, filter, opts...).Decode(result)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
-			return
+			return fmt.Errorf("document not found: %w", err)
 		}
-		return
+		return fmt.Errorf("failed to find document: %w", err)
 	}
-	return
+	return nil
 }
 
-func (pkg *NoSql) FindMultipleDocuments(coll *mongo.Collection, filter any, opts ...*options.FindOptions) (results any, err error) {
-	cursor, err := coll.Find(context.TODO(), filter, opts...)
+// Find finds multiple documents
+func (n *NoSql) Find(ctx context.Context, coll *mongo.Collection, filter interface{}, results interface{}, opts ...*options.FindOptions) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	cursor, err := coll.Find(ctx, filter, opts...)
 	if err != nil {
-		return
+		return fmt.Errorf("failed to execute find: %w", err)
 	}
+	defer cursor.Close(ctx)
 
-	if err = cursor.All(context.TODO(), &results); err != nil {
-		return
+	if err = cursor.All(ctx, results); err != nil {
+		return fmt.Errorf("failed to decode results: %w", err)
 	}
-	return
+	return nil
 }
 
-func (pkg *NoSql) InsertDocument(coll *mongo.Collection, document any, opts ...*options.InsertOneOptions) (result *mongo.InsertOneResult, err error) {
-	result, err = coll.InsertOne(context.TODO(), document)
+// InsertOne inserts a single document
+func (n *NoSql) InsertOne(ctx context.Context, coll *mongo.Collection, document interface{}, opts ...*options.InsertOneOptions) (*mongo.InsertOneResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result, err := coll.InsertOne(ctx, document, opts...)
 	if err != nil {
-		return
+		return nil, fmt.Errorf("failed to insert document: %w", err)
 	}
-	return
+	return result, nil
 }
 
-func (pkg *NoSql) InsertMultipleDocuments(coll *mongo.Collection, documents []any, opts ...*options.InsertManyOptions) (result *mongo.InsertManyResult, err error) {
-	result, err = coll.InsertMany(context.TODO(), documents)
+// InsertMany inserts multiple documents
+func (n *NoSql) InsertMany(ctx context.Context, coll *mongo.Collection, documents []interface{}, opts ...*options.InsertManyOptions) (*mongo.InsertManyResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result, err := coll.InsertMany(ctx, documents, opts...)
 	if err != nil {
-		return
+		return nil, fmt.Errorf("failed to insert documents: %w", err)
 	}
-	return
+	return result, nil
 }
 
-func (pkg *NoSql) UpdateDocument(coll *mongo.Collection, filter any, update any, opts ...*options.UpdateOptions) (result *mongo.UpdateResult, err error) {
-	result, err = coll.UpdateOne(context.TODO(), filter, update)
+// UpdateOne updates a single document
+func (n *NoSql) UpdateOne(ctx context.Context, coll *mongo.Collection, filter interface{}, update interface{}, opts ...*options.UpdateOptions) (*mongo.UpdateResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result, err := coll.UpdateOne(ctx, filter, update, opts...)
 	if err != nil {
-		return
+		return nil, fmt.Errorf("failed to update document: %w", err)
 	}
-	return
+	return result, nil
 }
 
-func (pkg *NoSql) UpdateMultipleDocuments(coll *mongo.Collection, filter any, update any, opts ...*options.UpdateOptions) (result *mongo.UpdateResult, err error) {
-	result, err = coll.UpdateMany(context.TODO(), filter, update)
+// UpdateMany updates multiple documents
+func (n *NoSql) UpdateMany(ctx context.Context, coll *mongo.Collection, filter interface{}, update interface{}, opts ...*options.UpdateOptions) (*mongo.UpdateResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result, err := coll.UpdateMany(ctx, filter, update, opts...)
 	if err != nil {
-		return
+		return nil, fmt.Errorf("failed to update documents: %w", err)
 	}
-	return
+	return result, nil
 }
 
-func (pkg *NoSql) ReplaceDocument(coll *mongo.Collection) (err error) {
-	return
-}
+// ReplaceOne replaces a single document
+func (n *NoSql) ReplaceOne(ctx context.Context, coll *mongo.Collection, filter interface{}, replacement interface{}, opts ...*options.ReplaceOptions) (*mongo.UpdateResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 
-func (pkg *NoSql) DeleteDocument(coll *mongo.Collection) (err error) {
-	return
-}
-
-func (pkg *NoSql) DeleteMultipleDocuments(coll *mongo.Collection) (err error) {
-	return
-}
-
-func (pkg *NoSql) PerformBulkOperations(coll *mongo.Collection) (err error) {
-	return
-}
-
-func (pkg *NoSql) MonitorDataChanges(coll *mongo.Collection) (err error) {
-	return
-}
-
-func (pkg *NoSql) CountDocuments(coll *mongo.Collection, filter any, opts ...*options.CountOptions) (count int64, err error) {
-	count, err = coll.CountDocuments(context.TODO(), filter)
+	result, err := coll.ReplaceOne(ctx, filter, replacement, opts...)
 	if err != nil {
-		return
+		return nil, fmt.Errorf("failed to replace document: %w", err)
 	}
-	return
+	return result, nil
+}
+
+// DeleteOne deletes a single document
+func (n *NoSql) DeleteOne(ctx context.Context, coll *mongo.Collection, filter interface{}, opts ...*options.DeleteOptions) (*mongo.DeleteResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result, err := coll.DeleteOne(ctx, filter, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to delete document: %w", err)
+	}
+	return result, nil
+}
+
+// DeleteMany deletes multiple documents
+func (n *NoSql) DeleteMany(ctx context.Context, coll *mongo.Collection, filter interface{}, opts ...*options.DeleteOptions) (*mongo.DeleteResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result, err := coll.DeleteMany(ctx, filter, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to delete documents: %w", err)
+	}
+	return result, nil
+}
+
+// BulkWrite performs bulk operations
+func (n *NoSql) BulkWrite(ctx context.Context, coll *mongo.Collection, operations []mongo.WriteModel, opts ...*options.BulkWriteOptions) (*mongo.BulkWriteResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result, err := coll.BulkWrite(ctx, operations, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to perform bulk operations: %w", err)
+	}
+	return result, nil
+}
+
+// CountDocuments counts documents matching the filter
+func (n *NoSql) CountDocuments(ctx context.Context, coll *mongo.Collection, filter interface{}, opts ...*options.CountOptions) (int64, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	count, err := coll.CountDocuments(ctx, filter, opts...)
+	if err != nil {
+		return 0, fmt.Errorf("failed to count documents: %w", err)
+	}
+	return count, nil
+}
+
+// Watch monitors changes in the collection
+func (n *NoSql) Watch(ctx context.Context, coll *mongo.Collection, pipeline interface{}, opts ...*options.ChangeStreamOptions) (*mongo.ChangeStream, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	stream, err := coll.Watch(ctx, pipeline, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to watch collection: %w", err)
+	}
+	return stream, nil
+}
+
+// Close disconnects the MongoDB client
+func (n *NoSql) Close(ctx context.Context) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	if n.MongoClient != nil {
+		if err := n.MongoClient.Disconnect(ctx); err != nil {
+			return fmt.Errorf("failed to disconnect MongoDB client: %w", err)
+		}
+	}
+	return nil
+}
+
+// HealthCheck verifies the MongoDB connection
+func (n *NoSql) HealthCheck(ctx context.Context) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	if n.MongoClient == nil {
+		return fmt.Errorf("MongoDB client is not initialized")
+	}
+
+	if err := n.MongoClient.Ping(ctx, readpref.Primary()); err != nil {
+		return fmt.Errorf("MongoDB ping failed: %w", err)
+	}
+	return nil
+}
+
+// CreateIndex creates an index on the collection
+func (n *NoSql) CreateIndex(ctx context.Context, coll *mongo.Collection, keys interface{}, opts ...*options.IndexOptions) (string, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	indexModel := mongo.IndexModel{
+		Keys:    keys,
+		Options: options.MergeIndexOptions(opts...),
+	}
+
+	name, err := coll.Indexes().CreateOne(ctx, indexModel)
+	if err != nil {
+		return "", fmt.Errorf("failed to create index: %w", err)
+	}
+	return name, nil
+}
+
+// Aggregate performs aggregation operations
+func (n *NoSql) Aggregate(ctx context.Context, coll *mongo.Collection, pipeline interface{}, result interface{}, opts ...*options.AggregateOptions) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	cursor, err := coll.Aggregate(ctx, pipeline, opts...)
+	if err != nil {
+		return fmt.Errorf("failed to execute aggregation: %w", err)
+	}
+	defer cursor.Close(ctx)
+
+	if err := cursor.All(ctx, result); err != nil {
+		return fmt.Errorf("failed to decode aggregation results: %w", err)
+	}
+	return nil
 }

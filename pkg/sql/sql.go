@@ -1,8 +1,6 @@
 package sql
 
 import (
-	"errors"
-
 	"github.com/bonjertech/bonjer-gokit/pkg/config"
 	"github.com/bonjertech/bonjer-gokit/pkg/log"
 	"gorm.io/gorm"
@@ -19,17 +17,5 @@ func NewSql(cfg *config.Env, log *log.Logger, gormDB *gorm.DB) *Sql {
 		config: cfg,
 		log:    log,
 		GormDb: gormDB,
-	}
-}
-
-func ConnectDB(cfg *config.Env, log *log.Logger) (gormDB *gorm.DB, err error) {
-	switch cfg.DbConnection {
-	case "mysql":
-		return ConnectMysql(cfg, log)
-	case "postgresql":
-		return ConnectPostgresql(cfg, log)
-	default:
-		err = errors.New("database connection unkown")
-		return
 	}
 }

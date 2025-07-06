@@ -1,156 +1,202 @@
 package config
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
 
 type Env struct {
-	AppPort  string
-	AppName  string
-	AppDebug bool
-	AppEnv   string
+	AppPort  string `env:"APP_PORT"`
+	AppName  string `env:"APP_NAME"`
+	AppDebug bool   `env:"APP_DEBUG"`
+	AppEnv   string `env:"APP_ENV"`
 
-	JwtSecret string
+	JwtSecret string `env:"JWT_SECRET"`
 
-	DbConnection string
-	DbHost       string
-	DbPort       string
-	DbDatabase   string
-	DbUsername   string
-	DbPassword   string
+	DbConnection string `env:"DB_CONNECTION"`
+	DbHost       string `env:"DB_HOST"`
+	DbPort       string `env:"DB_PORT"`
+	DbDatabase   string `env:"DB_DATABASE"`
+	DbUsername   string `env:"DB_USERNAME"`
+	DbPassword   string `env:"DB_PASSWORD"`
 
-	MailHost     string
-	MailPort     string
-	MailUser     string
-	MailPassword string
-	MailFrom     string
+	MailHost     string `env:"MAIL_HOST"`
+	MailPort     string `env:"MAIL_PORT"`
+	MailUser     string `env:"MAIL_USER"`
+	MailPassword string `env:"MAIL_PASSWORD"`
+	MailFrom     string `env:"MAIL_FROM"`
 
-	StorageHost       string
-	StoragePort       string
-	StorageAccessKey  string
-	StorageSecretKey  string
-	StorageBucketName string
-	StorageUseSSL     bool
+	StorageHost       string `env:"STORAGE_HOST"`
+	StoragePort       string `env:"STORAGE_PORT"`
+	StorageAccessKey  string `env:"STORAGE_ACCESS_KEY"`
+	StorageSecretKey  string `env:"STORAGE_SECRET_KEY"`
+	StorageBucketName string `env:"STORAGE_BUCKET_NAME"`
+	StorageUseSSL     bool   `env:"STORAGE_USE_SSL"`
 
-	FirebaseMessagingAppUrl  string
-	FirebaseMessagingKeyPath string
+	FirebaseMessagingAppUrl  string `env:"FIREBASE_MESSAGING_APP_URL"`
+	FirebaseMessagingKeyPath string `env:"FIREBASE_MESSAGING_KEY_PATH"`
 
-	RedisHost     string
-	RedisPort     string
-	RedisDatabase int
-	RedisUsername string
-	RedisPassword string
+	RedisHost     string `env:"REDIS_HOST"`
+	RedisPort     string `env:"REDIS_PORT"`
+	RedisDatabase int    `env:"REDIS_DATABASE"`
+	RedisUsername string `env:"REDIS_USERNAME"`
+	RedisPassword string `env:"REDIS_PASSWORD"`
 
-	MongodbHost     string
-	MongodbPort     string
-	MongodbUsername string
-	MongodbPassword string
+	MongodbHost     string `env:"MONGO_HOST"`
+	MongodbPort     string `env:"MONGO_PORT"`
+	MongodbUsername string `env:"MONGO_USERNAME"`
+	MongodbPassword string `env:"MONGO_PASSWORD"`
 
-	TiktokApiAppKey    string
-	TiktokApiAppSecret string
+	TiktokApiAppKey    string `env:"TIKTOK_API_APP_KEY"`
+	TiktokApiAppSecret string `env:"TIKTOK_API_APP_SECRET"`
 
-	ExternalHost         string
-	ExternalClientId     string
-	ExternalClientSecret string
+	ExternalHost         string `env:"EXTERNAL_HOST"`
+	ExternalClientId     string `env:"EXTERNAL_CLIENT_ID"`
+	ExternalClientSecret string `env:"EXTERNAL_CLIENT_SECRET"`
 
-	TelegramBotToken  string
-	TelegramBotChatId int
+	TelegramBotToken  string `env:"TELEGRAM_BOT_TOKEN"`
+	TelegramBotChatId int    `env:"TELEGRAM_BOT_CHAT_ID"`
 }
 
+// Load loads configuration from .env file and environment variables
 func Load() *Env {
-	err := godotenv.Load("./.env")
-	if err != nil {
-		log.Fatal("Error loading .env file")
+	// Try to load .env file, but don't fail if it doesn't exist
+	_ = godotenv.Load("./.env")
+
+	config := &Env{}
+
+	// Set default values
+	config.AppPort = config.GetEnvString("APP_PORT", "8080")
+	config.AppEnv = config.GetEnvString("APP_ENV", "production")
+	config.AppDebug = config.GetEnvAsBool("APP_DEBUG", false)
+
+	// Load other configuration values
+	config.AppName = config.GetEnvString("APP_NAME", "")
+	config.JwtSecret = config.GetEnvString("JWT_SECRET", "")
+
+	// Database configuration
+	config.DbConnection = config.GetEnvString("DB_CONNECTION", "mysql")
+	config.DbHost = config.GetEnvString("DB_HOST", "localhost")
+	config.DbPort = config.GetEnvString("DB_PORT", "3306")
+	config.DbDatabase = config.GetEnvString("DB_DATABASE", "")
+	config.DbUsername = config.GetEnvString("DB_USERNAME", "")
+	config.DbPassword = config.GetEnvString("DB_PASSWORD", "")
+
+	// Mail configuration
+	config.MailHost = config.GetEnvString("MAIL_HOST", "")
+	config.MailPort = config.GetEnvString("MAIL_PORT", "587")
+	config.MailUser = config.GetEnvString("MAIL_USER", "")
+	config.MailPassword = config.GetEnvString("MAIL_PASSWORD", "")
+	config.MailFrom = config.GetEnvString("MAIL_FROM", "")
+
+	// Storage configuration
+	config.StorageHost = config.GetEnvString("STORAGE_HOST", "")
+	config.StoragePort = config.GetEnvString("STORAGE_PORT", "9000")
+	config.StorageAccessKey = config.GetEnvString("STORAGE_ACCESS_KEY", "")
+	config.StorageSecretKey = config.GetEnvString("STORAGE_SECRET_KEY", "")
+	config.StorageBucketName = config.GetEnvString("STORAGE_BUCKET_NAME", "")
+	config.StorageUseSSL = config.GetEnvAsBool("STORAGE_USE_SSL", false)
+
+	// Firebase configuration
+	config.FirebaseMessagingAppUrl = config.GetEnvString("FIREBASE_MESSAGING_APP_URL", "")
+	config.FirebaseMessagingKeyPath = config.GetEnvString("FIREBASE_MESSAGING_KEY_PATH", "")
+
+	// Redis configuration
+	config.RedisHost = config.GetEnvString("REDIS_HOST", "localhost")
+	config.RedisPort = config.GetEnvString("REDIS_PORT", "6379")
+	config.RedisDatabase = config.GetEnvAsInt("REDIS_DATABASE", 0)
+	config.RedisUsername = config.GetEnvString("REDIS_USERNAME", "")
+	config.RedisPassword = config.GetEnvString("REDIS_PASSWORD", "")
+
+	// MongoDB configuration
+	config.MongodbHost = config.GetEnvString("MONGO_HOST", "localhost")
+	config.MongodbPort = config.GetEnvString("MONGO_PORT", "27017")
+	config.MongodbUsername = config.GetEnvString("MONGO_USERNAME", "")
+	config.MongodbPassword = config.GetEnvString("MONGO_PASSWORD", "")
+
+	// TikTok API configuration
+	config.TiktokApiAppKey = config.GetEnvString("TIKTOK_API_APP_KEY", "")
+	config.TiktokApiAppSecret = config.GetEnvString("TIKTOK_API_APP_SECRET", "")
+
+	// External service configuration
+	config.ExternalHost = config.GetEnvString("EXTERNAL_HOST", "")
+	config.ExternalClientId = config.GetEnvString("EXTERNAL_CLIENT_ID", "")
+	config.ExternalClientSecret = config.GetEnvString("EXTERNAL_CLIENT_SECRET", "")
+
+	// Telegram configuration
+	config.TelegramBotToken = config.GetEnvString("TELEGRAM_BOT_TOKEN", "")
+	config.TelegramBotChatId = config.GetEnvAsInt("TELEGRAM_BOT_CHAT_ID", 0)
+
+	// Validate required configuration
+	if err := config.validateConfig(config); err != nil {
+		log.Fatalf("Configuration error: %v", err)
 	}
 
-	var config Env
+	return config
+}
 
-	appName := os.Getenv("APP_NAME")
-	config.AppName = appName
-	appEnv := os.Getenv("APP_ENV")
-	config.AppEnv = appEnv
-	appDebug := os.Getenv("APP_DEBUG")
-	config.AppDebug, _ = strconv.ParseBool(appDebug)
-	appPort := os.Getenv("APP_PORT")
-	config.AppPort = appPort
+// Helper functions
 
-	jwtSecret := os.Getenv("JWT_SECRET")
-	config.JwtSecret = jwtSecret
+func (pkg *Env) GetEnvString(key, defaultValue string) string {
+	value := os.Getenv(key)
+	if value == "" {
+		return defaultValue
+	}
+	return value
+}
 
-	dbConnection := os.Getenv("DB_CONNECTION")
-	config.DbConnection = dbConnection
-	dbHost := os.Getenv("DB_HOST")
-	config.DbHost = dbHost
-	dbPort := os.Getenv("DB_PORT")
-	config.DbPort = dbPort
-	dbDatabase := os.Getenv("DB_DATABASE")
-	config.DbDatabase = dbDatabase
-	dbUsername := os.Getenv("DB_USERNAME")
-	config.DbUsername = dbUsername
-	dbPassword := os.Getenv("DB_PASSWORD")
-	config.DbPassword = dbPassword
+func (pkg *Env) GetEnvAsInt(key string, defaultValue int) int {
+	value := os.Getenv(key)
+	if value == "" {
+		return defaultValue
+	}
+	i, err := strconv.Atoi(value)
+	if err != nil {
+		log.Printf("Invalid value for %s, using default: %d", key, defaultValue)
+		return defaultValue
+	}
+	return i
+}
 
-	mailHost := os.Getenv("MAIL_HOST")
-	config.MailHost = mailHost
-	mailPort := os.Getenv("MAIL_PORT")
-	config.MailPort = mailPort
-	mailUser := os.Getenv("MAIL_USER")
-	config.MailUser = mailUser
-	mailPassword := os.Getenv("MAIL_PASSWORD")
-	config.MailPassword = mailPassword
-	mailFrom := os.Getenv("MAIL_FROM")
-	config.MailFrom = mailFrom
+func (pkg *Env) GetEnvAsBool(key string, defaultValue bool) bool {
+	value := os.Getenv(key)
+	if value == "" {
+		return defaultValue
+	}
+	b, err := strconv.ParseBool(value)
+	if err != nil {
+		log.Printf("Invalid value for %s, using default: %t", key, defaultValue)
+		return defaultValue
+	}
+	return b
+}
 
-	storageHost := os.Getenv("STORAGE_HOST")
-	config.StorageHost = storageHost
-	storagePort := os.Getenv("STORAGE_PORT")
-	config.StoragePort = storagePort
-	storageUseSSL := os.Getenv("STORAGE_USE_SSL")
-	config.StorageUseSSL, _ = strconv.ParseBool(storageUseSSL)
-	storageAccessKey := os.Getenv("STORAGE_ACCESS_KEY")
-	config.StorageAccessKey = storageAccessKey
-	storageSecretKey := os.Getenv("STORAGE_SECRET_KEY")
-	config.StorageSecretKey = storageSecretKey
-	storageBucketName := os.Getenv("STORAGE_BUCKET_NAME")
-	config.StorageBucketName = storageBucketName
+func (pkg *Env) validateConfig(cfg *Env) error {
+	required := []struct {
+		field string
+		value string
+	}{
+		{"APP_NAME", cfg.AppName},
+		{"JWT_SECRET", cfg.JwtSecret},
+		{"DB_DATABASE", cfg.DbDatabase},
+		{"DB_USERNAME", cfg.DbUsername},
+	}
 
-	config.FirebaseMessagingAppUrl = os.Getenv("FIREBASE_MESSAGING_APP_URL")
-	config.FirebaseMessagingKeyPath = os.Getenv("FIREBASE_MESSAGING_KEY_PATH")
+	var missing []string
+	for _, req := range required {
+		if req.value == "" {
+			missing = append(missing, req.field)
+		}
+	}
 
-	rdbHost := os.Getenv("REDIS_HOST")
-	config.RedisHost = rdbHost
-	rdbPort := os.Getenv("REDIS_PORT")
-	config.RedisPort = rdbPort
-	rdbDatabase := os.Getenv("REDIS_DATABASE")
-	config.RedisDatabase, _ = strconv.Atoi(rdbDatabase)
-	rdbUsername := os.Getenv("REDIS_USERNAME")
-	config.RedisUsername = rdbUsername
-	rdbPassword := os.Getenv("REDIS_PASSWORD")
-	config.RedisPassword = rdbPassword
+	if len(missing) > 0 {
+		return fmt.Errorf("missing required configuration: %s", strings.Join(missing, ", "))
+	}
 
-	mongodbHost := os.Getenv("MONGO_HOST")
-	config.MongodbHost = mongodbHost
-	mongodbPort := os.Getenv("MONGO_PORT")
-	config.MongodbPort = mongodbPort
-	mongodbUsername := os.Getenv("MONGO_USERNAME")
-	config.MongodbUsername = mongodbUsername
-	mongodbPassword := os.Getenv("MONGO_PASSWORD")
-	config.MongodbPassword = mongodbPassword
-
-	config.TiktokApiAppKey = os.Getenv("TIKTOK_API_APP_KEY")
-	config.TiktokApiAppSecret = os.Getenv("TIKTOK_API_APP_SECRET")
-
-	config.ExternalHost = os.Getenv("EXTERNAL_HOST")
-	config.ExternalClientId = os.Getenv("EXTERNAL_CLIENT_ID")
-	config.ExternalClientSecret = os.Getenv("EXTERNAL_CLIENT_SECRET")
-
-	config.TelegramBotToken = os.Getenv("TELEGRAM_BOT_TOKEN")
-	telegramBotChatId := os.Getenv("TELEGRAM_BOT_CHAT_ID")
-	config.TelegramBotChatId, _ = strconv.Atoi(telegramBotChatId)
-
-	return &config
+	return nil
 }

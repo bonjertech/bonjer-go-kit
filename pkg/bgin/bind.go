@@ -1,7 +1,6 @@
 package bgin
 
 import (
-	"errors"
 	"net/http"
 	"reflect"
 	"strings"
@@ -14,11 +13,14 @@ import (
 	id_translations "github.com/go-playground/validator/v10/translations/id"
 )
 
-func (pkg *Context) Bind(obj any) (err error) {
-	acceptLanguage := pkg.Request.Header.Get("Language")
+func (c *Context) Bind(obj any) error {
+	// Get language from header
+	acceptLanguage := c.Headers.Language
 
+	// Initialize validator
 	validate := validator.New()
 
+	// Configure JSON tag names
 	validate.RegisterTagNameFunc(func(fld reflect.StructField) string {
 		name := strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
 		if name == "-" {
@@ -27,74 +29,50 @@ func (pkg *Context) Bind(obj any) (err error) {
 		return name
 	})
 
+	// Setup translator based on language
 	var trans ut.Translator
-
 	switch acceptLanguage {
-	case "en":
-		localeTranslatorEN := en.New()
-		uni := ut.New(localeTranslatorEN, localeTranslatorEN)
-		trans, found := uni.GetTranslator("en")
-		if !found {
-			err = errors.New("en translator not found")
-			pkg.ResponseError(http.StatusInternalServerError, err)
-			return
-		}
-		if err = en_translations.RegisterDefaultTranslations(validate, trans); err != nil {
-			pkg.ResponseError(http.StatusInternalServerError, err)
-			return
-		}
-
 	case "id":
-		localeTranslatorID := id.New()
-		uni := ut.New(localeTranslatorID, localeTranslatorID)
-		trans, found := uni.GetTranslator("id")
-		if !found {
-			err = errors.New("id translator not found")
-			pkg.ResponseError(http.StatusInternalServerError, err)
-			return
+		locale := id.New()
+		uni := ut.New(locale, locale)
+		trans, _ = uni.GetTranslator("id")
+		if err := id_translations.RegisterDefaultTranslations(validate, trans); err != nil {
+			c.ResponseError(http.StatusInternalServerError, err)
+			return err
 		}
-		if err = id_translations.RegisterDefaultTranslations(validate, trans); err != nil {
-			pkg.ResponseError(http.StatusInternalServerError, err)
-			return
-		}
-
 	default:
-		localeTranslatorEN := en.New()
-		uni := ut.New(localeTranslatorEN, localeTranslatorEN)
-		trans, found := uni.GetTranslator("en")
-		if !found {
-			err = errors.New("en translator not found")
-			pkg.ResponseError(http.StatusInternalServerError, err)
-			return
-		}
-		if err = en_translations.RegisterDefaultTranslations(validate, trans); err != nil {
-			pkg.ResponseError(http.StatusInternalServerError, err)
-			return
+		locale := en.New()
+		uni := ut.New(locale, locale)
+		trans, _ = uni.GetTranslator("en")
+		if err := en_translations.RegisterDefaultTranslations(validate, trans); err != nil {
+			c.ResponseError(http.StatusInternalServerError, err)
+			return err
 		}
 	}
 
-	if err = pkg.ShouldBindJSON(obj); err != nil {
-		pkg.ResponseError(http.StatusBadRequest, err)
-		return
+	// Bind JSON data
+	if err := c.ShouldBindJSON(obj); err != nil {
+		c.ResponseError(http.StatusBadRequest, err)
+		return err
 	}
 
-	err = validate.Struct(obj)
-	if err != nil {
+	// Validate struct
+	if err := validate.Struct(obj); err != nil {
 		errs, ok := err.(validator.ValidationErrors)
 		if !ok {
-			pkg.ResponseError(http.StatusBadRequest, err)
-			return
+			c.ResponseError(http.StatusBadRequest, err)
+			return err
 		}
 
-		var errorResponse []ErrorResponse
+		errorResponses := make([]ErrorResponse, 0, len(errs))
 		for _, e := range errs {
-			errorResponse = append(errorResponse, ErrorResponse{
+			errorResponses = append(errorResponses, ErrorResponse{
 				Field:   e.Field(),
 				Message: strings.ReplaceAll(e.Translate(trans), "_", " "),
 			})
 		}
-		pkg.ResponseErrors(http.StatusBadRequest, errorResponse)
-		return
+		c.ResponseErrors(http.StatusBadRequest, errorResponses)
+		return err
 	}
 
 	return nil

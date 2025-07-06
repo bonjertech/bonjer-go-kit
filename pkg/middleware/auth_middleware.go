@@ -85,7 +85,6 @@ func (m *Middleware) Authorize(permissions ...string) gin.HandlerFunc {
 				return
 			}
 
-			c.Set("user", claims)
 			c.Set("user_id", claims.UserID)
 			c.Set("company_ids", claims.CompanyIds)
 			c.Set("permission_codes", claims.PermissionCodes)
