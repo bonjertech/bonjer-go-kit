@@ -1,7 +1,6 @@
 # Bonjer GoKit
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/bonjertech/bonjer-gokit.svg)](https://pkg.go.dev/github.com/bonjertech/bonjer-gokit)
-[![CI](https://github.com/bonjertech/bonjer-gokit/actions/workflows/go.yml/badge.svg)](https://github.com/bonjertech/bonjer-gokit/actions/workflows/go.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/bonjertech/bonjer-gokit)](https://codecov.io/gh/bonjertech/bonjer-gokit)
 [![Release](https://img.shields.io/github/v/release/bonjertech/bonjer-gokit)](https://github.com/bonjertech/bonjer-gokit/releases)
 [![License](https://img.shields.io/github/license/bonjertech/bonjer-gokit)](LICENSE)
