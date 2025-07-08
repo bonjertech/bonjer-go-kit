@@ -3,14 +3,17 @@ run:
   modules-download-mode: readonly
 
 linters:
-  disable-all: true
   enable:
-    - errcheck
-    - gosimple
+    - gofmt
+    - goimports
     - govet
-    - ineffassign
     - staticcheck
+    - gosimple
     - unused
+    - errcheck
+    - typecheck
 
 issues:
   exclude-use-default: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
