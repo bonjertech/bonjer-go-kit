@@ -9,7 +9,7 @@ on:
 
 jobs:
   security:
-    name: Security Scan
+    name: Secure
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

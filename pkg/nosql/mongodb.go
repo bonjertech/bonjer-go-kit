@@ -95,7 +95,7 @@ func (pkg *NoSql) Find(ctx context.Context, coll *mongo.Collection, filter inter
 	}
 	defer func() {
 		if err := cursor.Close(ctx); err != nil {
-			pkg.log.Logrus.Error("failed to close cursor: %v", err)
+			pkg.log.Logrus.Error("failed to close cursor", err)
 		}
 	}()
 
@@ -295,7 +295,7 @@ func (pkg *NoSql) Aggregate(ctx context.Context, coll *mongo.Collection, pipelin
 	}
 	defer func() {
 		if err := cursor.Close(ctx); err != nil {
-			pkg.log.Logrus.Error("failed to close cursor: %v", err)
+			pkg.log.Logrus.Error("failed to close cursor", err)
 		}
 	}()
 
