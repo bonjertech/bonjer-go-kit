@@ -30,6 +30,12 @@ Reusable Go utilities and libraries for Bonjer projects.
 go get github.com/bonjertech/bonjer-gokit@latest
 ```
 
+## Development
+
+```go
+replace github.com/bonjertech/bonjer-gokit => ../bonjer-gokit
+```
+
 ## Usage
 
 ### Basic Example
