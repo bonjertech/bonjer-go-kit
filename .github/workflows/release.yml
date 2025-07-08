@@ -2,12 +2,11 @@ name: Release Go Package
 
 on:
   push:
-    tags: ["v*.*.*"]  # Trigger saat tag semantic versioning di-push (contoh: v1.2.3)
+    tags: ["v*.*.*"] # Trigger saat tag semantic versioning di-push (contoh: v1.2.3)
 
 jobs:
-  t
   security:
-    name: Secure
+    name: Security
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +50,7 @@ jobs:
           golangci-lint run --timeout=5m
 
   release:
-    needs: [secure, test, lint]
+    needs: [security, test, lint]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -85,11 +84,11 @@ jobs:
           release_name: Release ${{ steps.version.outputs.version }}
           body: |
             ## Changelog
-            
+
             ${{ steps.changelog.outputs.changelog }}
-            
+
             ### Checksum
-            
+
             ```sh
             # Installation:
             go get github.com/${{ github.repository }}@${{ steps.version.outputs.version }}
