@@ -1,0 +1,98 @@
+name: Release Go Package
+
+on:
+  push:
+    tags: ["v*.*.*"]  # Trigger saat tag semantic versioning di-push (contoh: v1.2.3)
+
+jobs:
+  t
+  security:
+    name: Secure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Go security check
+        uses: securego/gosec@master
+        with:
+          args: ./...
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.24"
+
+      - name: Get dependencies
+        run: go get -v -t -d ./...
+
+      - name: Test
+        run: go test -v ./...
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.24"
+
+      - name: Lint
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.2.1
+          golangci-lint run --timeout=5m
+
+  release:
+    needs: [secure, test, lint]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract Version
+        id: version
+        run: |
+          echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+          echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_ENV
+
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.24"
+
+      - name: Generate Changelog
+        uses: heinrichreimer/github-changelog-generator-action@v2
+        with:
+          token: ${{ secrets.PAT_BONJER_ACTIONS }}
+
+      - name: Create Release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_BONJER_ACTIONS }}
+        with:
+          tag_name: ${{ github.ref }}
+          release_name: Release ${{ steps.version.outputs.version }}
+          body: |
+            ## Changelog
+            
+            ${{ steps.changelog.outputs.changelog }}
+            
+            ### Checksum
+            
+            ```sh
+            # Installation:
+            go get github.com/${{ github.repository }}@${{ steps.version.outputs.version }}
+            ```
+          draft: false
+          prerelease: false
