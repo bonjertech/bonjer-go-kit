@@ -70,11 +70,6 @@ jobs:
         with:
           go-version: "1.24"
 
-      - name: Generate Changelog
-        uses: heinrichreimer/github-changelog-generator-action@v2
-        with:
-          token: ${{ secrets.PAT_BONJER_ACTIONS }}
-
       - name: Create Release
         uses: actions/create-release@v1
         env:
