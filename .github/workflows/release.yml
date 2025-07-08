@@ -1,8 +1,8 @@
-name: Release Go Package
+name: Release Bonjer GoKit
 
 on:
   push:
-    tags: ["v*.*.*"] # Trigger saat tag semantic versioning di-push (contoh: v1.2.3)
+    tags: ["v*.*.*"]
 
 jobs:
   security:
@@ -83,14 +83,7 @@ jobs:
           tag_name: ${{ github.ref }}
           release_name: Release ${{ steps.version.outputs.version }}
           body: |
-            ## Changelog
-
-            ${{ steps.changelog.outputs.changelog }}
-
-            ### Checksum
-
             ```sh
-            # Installation:
             go get github.com/${{ github.repository }}@${{ steps.version.outputs.version }}
             ```
           draft: false
