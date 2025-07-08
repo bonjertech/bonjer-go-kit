@@ -51,7 +51,7 @@ func (pkg *Context) Bind(obj any) error {
 	}
 
 	// Bind JSON data
-	if err := pkg.Context.ShouldBindJSON(obj); err != nil {
+	if err := pkg.ShouldBindJSON(obj); err != nil {
 		pkg.ResponseError(http.StatusBadRequest, err)
 		return err
 	}

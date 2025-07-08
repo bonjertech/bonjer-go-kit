@@ -9,7 +9,7 @@ import (
 )
 
 type Headers struct {
-	ClientIp       string
+	Ip             string
 	Company        int64
 	Theme          string
 	Language       string
@@ -25,7 +25,7 @@ func GetHeaders(c *gin.Context) *Headers {
 	}
 
 	return &Headers{
-		ClientIp:       getClientIP(c),
+		Ip:             getIP(c),
 		Company:        parseCompanyHeader(c),
 		Theme:          getHeaderWithDefault(c, "Theme", "light"),
 		Language:       getHeaderWithDefault(c, "Language", "en"),
@@ -70,7 +70,7 @@ func parseCompanyHeader(c *gin.Context) int64 {
 	return company
 }
 
-func getClientIP(c *gin.Context) string {
+func getIP(c *gin.Context) string {
 	// Check X-Forwarded-For first
 	if xForwardedFor := c.Request.Header.Get("X-Forwarded-For"); xForwardedFor != "" {
 		ips := strings.Split(xForwardedFor, ",")

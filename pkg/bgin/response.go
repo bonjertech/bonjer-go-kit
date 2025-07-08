@@ -24,7 +24,7 @@ type ErrorResponse struct {
 }
 
 func (pkg *Context) ResponseMessage(status int) {
-	pkg.Context.JSON(status, Response{
+	pkg.JSON(status, Response{
 		Status:  status,
 		Message: http.StatusText(status),
 	})
@@ -36,13 +36,13 @@ func (pkg *Context) ResponseData(status int, data interface{}) {
 		Message: http.StatusText(status),
 		Data:    data,
 	}
-	pkg.Context.JSON(status, response)
+	pkg.JSON(status, response)
 }
 
 func (pkg *Context) ResponseDataList(status int, data interface{}, total int64) {
 	// Default pagination values
-	page, _ := strconv.ParseInt(pkg.Context.DefaultQuery("page", "1"), 10, 64)
-	perPage, _ := strconv.ParseInt(pkg.Context.DefaultQuery("per_page", "10"), 10, 64)
+	page, _ := strconv.ParseInt(pkg.DefaultQuery("page", "1"), 10, 64)
+	perPage, _ := strconv.ParseInt(pkg.DefaultQuery("per_page", "10"), 10, 64)
 
 	// Ensure reasonable values
 	if page < 1 {
@@ -67,7 +67,7 @@ func (pkg *Context) ResponseDataList(status int, data interface{}, total int64) 
 		LastPage:    lastPage,
 	}
 
-	pkg.Context.JSON(status, response)
+	pkg.JSON(status, response)
 }
 
 func (pkg *Context) ResponseError(status int, err error) {
@@ -80,7 +80,7 @@ func (pkg *Context) ResponseError(status int, err error) {
 		response.Error = err.Error()
 	}
 
-	pkg.Context.AbortWithStatusJSON(status, response)
+	pkg.AbortWithStatusJSON(status, response)
 }
 
 func (pkg *Context) ResponseErrors(status int, errors []ErrorResponse) {
@@ -90,5 +90,5 @@ func (pkg *Context) ResponseErrors(status int, errors []ErrorResponse) {
 		Errors:  errors,
 	}
 
-	pkg.Context.AbortWithStatusJSON(status, response)
+	pkg.AbortWithStatusJSON(status, response)
 }
