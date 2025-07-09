@@ -2,7 +2,6 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/bonjertech/bonjer-gokit.svg)](https://pkg.go.dev/github.com/bonjertech/bonjer-gokit)
 [![CI](https://github.com/bonjertech/bonjer-gokit/actions/workflows/go.yml/badge.svg)](https://github.com/bonjertech/bonjer-gokit/actions/workflows/go.yml)
-[![Release](https://img.shields.io/github/v/release/bonjertech/bonjer-gokit)](https://github.com/bonjertech/bonjer-gokit/releases)
 
 Reusable Go utilities and libraries for Bonjer projects.
 
