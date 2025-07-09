@@ -2,6 +2,8 @@ package firebase
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 
 	"firebase.google.com/go/v4/messaging"
@@ -14,8 +16,26 @@ func ConnectFirebaseMessaging(cfg *config.Env) (*fcm.Client, error) {
 		return nil, fmt.Errorf("firebase configuration cannot be nil")
 	}
 
-	if cfg.FirebaseMessagingKeyPath == "" {
+	if cfg.FirebaseMessagingKey == "" {
 		return nil, fmt.Errorf("firebase messaging key path is required")
+	}
+
+	// Decode dari base64
+	decodedFirebaseMessagingKey, err := base64.StdEncoding.DecodeString(cfg.FirebaseMessagingKey)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode base64: %w", err)
+	}
+
+	// Validasi apakah hasil decode adalah JSON valid
+	var jsonData interface{}
+	if err := json.Unmarshal(decodedFirebaseMessagingKey, &jsonData); err != nil {
+		return nil, fmt.Errorf("decoded data is not valid JSON: %w", err)
+	}
+
+	// Marshal ulang untuk memastikan format []byte JSON
+	jsonBytes, err := json.Marshal(jsonData)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal json: %w", err)
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), defaultTimeout)
@@ -23,7 +43,7 @@ func ConnectFirebaseMessaging(cfg *config.Env) (*fcm.Client, error) {
 
 	client, err := fcm.NewClient(
 		ctx,
-		fcm.WithCredentialsFile(cfg.FirebaseMessagingKeyPath),
+		fcm.WithCredentialsJSON(jsonBytes),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize FCM client: %w", err)

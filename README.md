@@ -8,31 +8,34 @@ Reusable Go utilities and libraries for Bonjer projects.
 
 ## Features
 
-- **pkg/bgin** : Package gin-gonic
-- **pkg/bot** : Package bot
-- **pkg/cache** : Package cache
-- **pkg/config** : Package config
-- **pkg/export** : Package export
-- **pkg/firebase** : Package firebase
-- **pkg/jwt** : Package jwt
-- **pkg/log** : Package log
-- **pkg/middleware** : Package middleware
-- **pkg/nosql** : Package nosql
-- **pkg/options** : Package options
-- **pkg/sql** : Package sql
-- **pkg/storage** : Package storage
-- **pkg/util** : Package util
-- **pkg/validator** : Package validator
+- **bgin** : Package gin-gonic
+- **bot** : Package bot
+- **cache** : Package cache
+- **config** : Package config
+- **export** : Package export
+- **firebase** : Package firebase
+- **jwt** : Package jwt
+- **log** : Package log
+- **middleware** : Package middleware
+- **nosql** : Package nosql
+- **options** : Package options
+- **sql** : Package sql
+- **storage** : Package storage
+- **util** : Package util
+- **validator** : Package validator
 
 ## Installation
 
 ```bash
+export GOPRIVATE=github.com/bonjertech/*
+git config --global url."https://${GITHUB_TOKEN}:x-oauth-basic@github.com".insteadOf "https://github.com"
+
 go get github.com/bonjertech/bonjer-gokit@latest
 ```
 
 ## Development
 
-```go
+```sh
 replace github.com/bonjertech/bonjer-gokit => ../bonjer-gokit
 ```
 

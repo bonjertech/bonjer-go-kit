@@ -38,8 +38,8 @@ type Env struct {
 	StorageBucketName string `env:"STORAGE_BUCKET_NAME"`
 	StorageUseSSL     bool   `env:"STORAGE_USE_SSL"`
 
-	FirebaseMessagingAppUrl  string `env:"FIREBASE_MESSAGING_APP_URL"`
-	FirebaseMessagingKeyPath string `env:"FIREBASE_MESSAGING_KEY_PATH"`
+	FirebaseMessagingUrl string `env:"FIREBASE_MESSAGING_URL"`
+	FirebaseMessagingKey string `env:"FIREBASE_MESSAGING_KEY"`
 
 	RedisHost     string `env:"REDIS_HOST"`
 	RedisPort     string `env:"REDIS_PORT"`
@@ -103,8 +103,8 @@ func Load() *Env {
 	config.StorageUseSSL = config.GetEnvAsBool("STORAGE_USE_SSL", false)
 
 	// Firebase configuration
-	config.FirebaseMessagingAppUrl = config.GetEnvString("FIREBASE_MESSAGING_APP_URL", "")
-	config.FirebaseMessagingKeyPath = config.GetEnvString("FIREBASE_MESSAGING_KEY_PATH", "")
+	config.FirebaseMessagingUrl = config.GetEnvString("FIREBASE_MESSAGING_URL", "")
+	config.FirebaseMessagingKey = config.GetEnvString("FIREBASE_MESSAGING_KEY", "")
 
 	// Redis configuration
 	config.RedisHost = config.GetEnvString("REDIS_HOST", "localhost")
