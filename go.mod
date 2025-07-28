@@ -5,7 +5,7 @@ go 1.24
 toolchain go1.24.4
 
 require (
-	firebase.google.com/go/v4 v4.16.1
+	firebase.google.com/go/v4 v4.17.0
 	github.com/appleboy/go-fcm v1.2.6
 	github.com/gin-gonic/gin v1.10.1
 	github.com/go-playground/locales v0.14.1
