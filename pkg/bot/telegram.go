@@ -3,7 +3,7 @@ package bot
 import (
 	"errors"
 
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
 	bot "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 )
 

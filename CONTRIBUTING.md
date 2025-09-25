@@ -13,8 +13,8 @@
 1. Fork the repository
 2. Clone your fork:
    ```bash
-   git clone https://github.com/your-username/bonjer-gokit.git
-   cd bonjer-gokit
+   git clone https://github.com/your-username/bonjer-go-kit.git
+   cd bonjer-go-kit
    ```
 3. Install dependencies:
    ```bash

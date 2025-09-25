@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
-	"github.com/bonjertech/bonjer-gokit/pkg/log"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/log"
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"

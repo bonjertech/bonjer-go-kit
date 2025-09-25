@@ -1,15 +1,15 @@
 package options
 
 import (
-	"github.com/bonjertech/bonjer-gokit/pkg/bot"
-	"github.com/bonjertech/bonjer-gokit/pkg/cache"
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
-	"github.com/bonjertech/bonjer-gokit/pkg/export"
-	"github.com/bonjertech/bonjer-gokit/pkg/firebase"
-	"github.com/bonjertech/bonjer-gokit/pkg/log"
-	"github.com/bonjertech/bonjer-gokit/pkg/sql"
-	"github.com/bonjertech/bonjer-gokit/pkg/storage"
-	"github.com/bonjertech/bonjer-gokit/pkg/util"
+	"github.com/bonjertech/bonjer-go-kit/pkg/bot"
+	"github.com/bonjertech/bonjer-go-kit/pkg/cache"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/export"
+	"github.com/bonjertech/bonjer-go-kit/pkg/firebase"
+	"github.com/bonjertech/bonjer-go-kit/pkg/log"
+	"github.com/bonjertech/bonjer-go-kit/pkg/sql"
+	"github.com/bonjertech/bonjer-go-kit/pkg/storage"
+	"github.com/bonjertech/bonjer-go-kit/pkg/util"
 )
 
 type (

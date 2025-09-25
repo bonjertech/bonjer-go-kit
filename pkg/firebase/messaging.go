@@ -8,7 +8,7 @@ import (
 
 	"firebase.google.com/go/v4/messaging"
 	fcm "github.com/appleboy/go-fcm"
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
 )
 
 func ConnectFirebaseMessaging(cfg *config.Env) (*fcm.Client, error) {

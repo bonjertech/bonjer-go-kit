@@ -1,4 +1,4 @@
-module github.com/bonjertech/bonjer-gokit
+module github.com/bonjertech/bonjer-go-kit
 
 go 1.24
 

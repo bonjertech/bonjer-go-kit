@@ -4,7 +4,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
 	"github.com/sirupsen/logrus"
 )
 

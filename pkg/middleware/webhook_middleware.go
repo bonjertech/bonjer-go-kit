@@ -10,7 +10,7 @@ import (
 	"mime"
 	"net/http"
 
-	"github.com/bonjertech/bonjer-gokit/pkg/bgin"
+	"github.com/bonjertech/bonjer-go-kit/pkg/bgin"
 	"github.com/gin-gonic/gin"
 )
 

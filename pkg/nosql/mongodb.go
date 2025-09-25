@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"go.mongodb.org/mongo-driver/mongo/readpref"

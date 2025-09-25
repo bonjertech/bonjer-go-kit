@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bonjertech/bonjer-gokit/pkg/bgin"
-	"github.com/bonjertech/bonjer-gokit/pkg/jwt"
+	"github.com/bonjertech/bonjer-go-kit/pkg/bgin"
+	"github.com/bonjertech/bonjer-go-kit/pkg/jwt"
 	"github.com/gin-gonic/gin"
 )
 

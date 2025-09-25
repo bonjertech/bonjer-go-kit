@@ -4,7 +4,7 @@ import (
 	"time"
 
 	fcm "github.com/appleboy/go-fcm"
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
 )
 
 const (

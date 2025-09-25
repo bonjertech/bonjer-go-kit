@@ -1,7 +1,7 @@
 package cache
 
 import (
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
 	redis "github.com/redis/go-redis/v9"
 )
 

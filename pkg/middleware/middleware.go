@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bonjertech/bonjer-gokit/pkg/options"
+	"github.com/bonjertech/bonjer-go-kit/pkg/options"
 	"golang.org/x/time/rate"
 )
 

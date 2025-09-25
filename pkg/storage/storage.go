@@ -1,7 +1,7 @@
 package storage
 
 import (
-	"github.com/bonjertech/bonjer-gokit/pkg/config"
+	"github.com/bonjertech/bonjer-go-kit/pkg/config"
 	minio "github.com/minio/minio-go/v7"
 )
 

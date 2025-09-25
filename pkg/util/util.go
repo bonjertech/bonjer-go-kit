@@ -1,7 +1,7 @@
 package util
 
 import (
-	"github.com/bonjertech/bonjer-gokit/pkg/log"
+	"github.com/bonjertech/bonjer-go-kit/pkg/log"
 )
 
 type Util struct {
