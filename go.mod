@@ -1,6 +1,6 @@
 module github.com/bonjertech/bonjer-gokit
 
-go 1.24
+go 1.24.0
 
 toolchain go1.24.4
 
@@ -21,7 +21,7 @@ require (
 	github.com/sirupsen/logrus v1.9.3
 	github.com/xuri/excelize/v2 v2.9.1
 	go.mongodb.org/mongo-driver v1.17.4
-	golang.org/x/time v0.12.0
+	golang.org/x/time v0.14.0
 	gorm.io/driver/mysql v1.6.0
 	gorm.io/driver/postgres v1.6.0
 	gorm.io/gorm v1.30.0
